@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Modèles entraînés (régénérables via Training/train.py)
+models/*.joblib
+
+# Données volumineuses (DPE ADEME)
+Training/data/dpe/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

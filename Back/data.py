@@ -1,27 +1,37 @@
-"""Chargement du jeu de données UCI Energy Efficiency (Tsanas & Xifara, 2012, CC BY 4.0)."""
+"""Chargement du jeu de données UCI Energy Efficiency (Tsanas & Xifara, 2012, CC BY 4.0).
+
+Le CSV est produit par Training/prepare_data.py à partir du fichier brut ENB2012_data.xlsx.
+"""
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_PATH = ROOT / "Training" / "data" / "ENB2012_data.xlsx"
+DATA_PATH = ROOT / "Training" / "data" / "energy_efficiency.csv"
 
-# Noms d'origine (X1..X8, Y1, Y2) -> noms explicites
-COLUMNS = {
-    "X1": "compacite_relative",      # Relative Compactness
-    "X2": "surface_totale",          # Surface Area (m²)
-    "X3": "surface_murs",            # Wall Area (m²)
-    "X4": "surface_toit",            # Roof Area (m²)
-    "X5": "hauteur",                 # Overall Height (m)
-    "X6": "orientation",             # Orientation (2..5)
-    "X7": "surface_vitree",          # Glazing Area (ratio 0..0.4)
-    "X8": "repartition_vitrage",     # Glazing Area Distribution (0..5)
-    "Y1": "besoin_chauffage",        # Heating Load (kWh/m²)
-    "Y2": "besoin_refroidissement",  # Cooling Load (kWh/m²)
+FEATURES = [
+    "compacite_relative",
+    "surface_enveloppe_m2",
+    "surface_murs_m2",
+    "surface_toit_m2",
+    "hauteur_m",
+    "orientation",
+    "part_vitrage",
+    "repartition_vitrage",
+]
+TARGET = "besoin_chauffage_kwh_m2"
+
+# Signification des codes (Tsanas & Xifara, 2012)
+ORIENTATION = {2: "Nord", 3: "Est", 4: "Sud", 5: "Ouest"}
+REPARTITION_VITRAGE = {
+    0: "aucun vitrage",
+    1: "uniforme (25 % sur chaque façade)",
+    2: "Nord (55 % au nord, 15 % ailleurs)",
+    3: "Est (55 % à l'est, 15 % ailleurs)",
+    4: "Sud (55 % au sud, 15 % ailleurs)",
+    5: "Ouest (55 % à l'ouest, 15 % ailleurs)",
 }
-FEATURES = [c for k, c in COLUMNS.items() if k.startswith("X")]
-TARGET = "besoin_chauffage"
 
 
 def load_data() -> pd.DataFrame:
-    return pd.read_excel(DATA_PATH).rename(columns=COLUMNS)
+    return pd.read_csv(DATA_PATH)

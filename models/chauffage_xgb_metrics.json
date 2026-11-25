@@ -1,0 +1,36 @@
+{
+  "modele": "XGBRegressor",
+  "params": {
+    "n_estimators": 1000,
+    "max_depth": 6,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "random_state": 42,
+    "n_jobs": 1
+  },
+  "features": [
+    "compacite_relative",
+    "surface_enveloppe_m2",
+    "surface_murs_m2",
+    "surface_toit_m2",
+    "hauteur_m",
+    "orientation",
+    "part_vitrage",
+    "repartition_vitrage"
+  ],
+  "target": "besoin_chauffage_kwh_m2",
+  "n_lignes": 768,
+  "test_aleatoire_20pct": {
+    "MAE": 0.25131219972882946,
+    "RMSE": 0.4021507979435991,
+    "R2": 0.9984484167122206
+  },
+  "validation_par_forme_groupkfold6": {
+    "MAE": 4.714528634677331,
+    "RMSE": 6.447974690763765,
+    "R2": 0.5911042341222348,
+    "MAE écart vitrage": 1.0652218148019579
+  },
+  "entraine_le": "2026-11-25T07:26:28+00:00"
+}

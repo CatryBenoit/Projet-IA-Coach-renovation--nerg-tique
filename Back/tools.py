@@ -1,4 +1,4 @@
-"""Outils exposés au LLM (tool use Ollama) et leur exécution.
+"""Outils exposés au LLM (tool use) et leur exécution.
 
 Le logement de l'utilisateur est saisi dans l'interface et connu de l'agent : les outils l'utilisent
 directement. Le LLM n'a donc à fournir que les TRAVAUX à simuler, avec des paramètres plats et des valeurs

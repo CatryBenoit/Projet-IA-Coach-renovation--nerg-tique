@@ -12,7 +12,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from Back.agent import OLLAMA_HOST, OLLAMA_MODEL, Agent  # noqa: E402
+from Back.agent import FOURNISSEURS, LLM, LLM_PROVIDER, Agent, fournisseurs_disponibles  # noqa: E402
 from Back.data import ALTITUDES, INERTIES, PERIODES, TYPES, VENTILATIONS, ZONES  # noqa: E402
 from Back.model import (LOGEMENT_EXEMPLE, NIVEAUX, SANS_OBJET, LogementInvalide, avertissements,  # noqa: E402
                         charger_modele, classer_travaux, percentile, predire, valider)
@@ -66,8 +66,11 @@ with st.sidebar:
     ventilation = st.selectbox("Ventilation", list(VENTILATIONS), format_func=VENTILATIONS.get)
 
     st.divider()
+    choix_llm = list(dict.fromkeys([LLM_PROVIDER, *fournisseurs_disponibles()]))  # fournisseurs dont la clé est dans .env
+    fournisseur = st.selectbox("LLM de l'agent", choix_llm, format_func=lambda k: LLM(k).description,
+                               help="Fournisseurs dont la clé API est dans .env ; défaut : LLM_PROVIDER.")
     st.caption(f"Modèle : XGBoost monotone · {N_DPE} DPE · erreur moyenne "
-               f"{meta['test_20pct']['MAE']:.0f} kWh/m²/an · LLM : `{OLLAMA_MODEL}`")
+               f"{meta['test_20pct']['MAE']:.0f} kWh/m²/an")
     if st.button("Nouvelle conversation", width="stretch"):
         st.session_state.pop("messages", None)
         st.session_state.pop("agent", None)
@@ -131,9 +134,11 @@ with tab_coach:
 
     st.subheader("Posez une question au coach")
     if "agent" not in st.session_state:
-        st.session_state.agent = Agent(logement)
+        st.session_state.agent = Agent(logement, llm=LLM(fournisseur))
         st.session_state.messages = []
     agent: Agent = st.session_state.agent
+    if agent.llm.fournisseur is not FOURNISSEURS[fournisseur]:
+        agent.llm = LLM(fournisseur)  # même format de messages pour tous : la conversation continue
     agent.definir_logement(logement)  # suit les réglages de la barre latérale
 
     def afficher_appels(appels: list[dict], cle: str) -> None:
@@ -174,11 +179,10 @@ with tab_coach:
             try:
                 with st.spinner("Le coach réfléchit…"):
                     rep = agent.demander(question)
-            except Exception as e:  # Ollama absent, modèle non téléchargé, etc.
-                agent.historique.pop()  # retire la question restée sans réponse
-                st.session_state.messages.pop()
-                st.error(f"Impossible de joindre le LLM ({OLLAMA_HOST}, modèle `{OLLAMA_MODEL}`) : {e}\n\n"
-                         f"Vérifier qu'Ollama tourne et lancer `ollama pull {OLLAMA_MODEL}`.")
+            except Exception as e:  # clé API absente ou invalide, réseau, Ollama arrêté…
+                st.session_state.messages.pop()  # l'agent a déjà retiré l'échange inachevé de son historique
+                st.error(f"Impossible d'interroger le LLM ({agent.llm.description}) : {e}\n\n"
+                         "Vérifier la configuration dans le fichier .env (voir .env.example).")
             else:
                 st.markdown(rep.texte)
                 afficher_appels(rep.appels, str(len(st.session_state.messages)))

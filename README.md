@@ -6,13 +6,27 @@ le modèle avec des caractéristiques modifiées, puis compare les scénarios.
 
 ## Installation
 
-Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com).
+Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), et au choix une clé API
+[Mistral](https://console.mistral.ai/api-keys) ou [NVIDIA](https://build.nvidia.com), ou [Ollama](https://ollama.com)
+pour un LLM local sans clé.
 
 ```bash
 uv sync                      # crée .venv (Python 3.12) et installe les dépendances
-cp .env.example .env         # configuration (aucune clé API nécessaire avec Ollama)
-ollama pull qwen2.5:7b       # modèle local qui supporte le tool use
+cp .env.example .env         # puis renseigner la clé du fournisseur choisi
 ```
+
+Les clés API ne sont **jamais** dans le code ni dans le dépôt : elles sont lues dans `.env`, exclu par `.gitignore`.
+
+| `LLM_PROVIDER` | Clé (`.env`) | Modèle par défaut |
+|---|---|---|
+| `mistral` | `MISTRAL_API_KEY` | `mistral-small-latest` |
+| `nvidia` | `NVIDIA_API_KEY` | `mistralai/mistral-large-4-1t-a52b` |
+| `ollama` | — (local : `ollama pull qwen2.5:7b`) | `qwen2.5:7b` |
+
+Tous passent par la même API « compatible OpenAI » (`/chat/completions` avec `tools`). Le modèle se change avec
+`<FOURNISSEUR>_MODEL` dans `.env`, le fournisseur avec `LLM_PROVIDER` ou le menu « LLM de l'agent » de l'interface
+(seuls les fournisseurs dont la clé est présente y apparaissent). Ajouter un fournisseur compatible OpenAI = une ligne
+dans `FOURNISSEURS` ([`Back/agent.py`](Back/agent.py)).
 
 ## Lancement
 
@@ -61,7 +75,7 @@ Back/
   data.py                  chargement des DPE nettoyés, vocabulaire des variables
   model.py                 modèle : validation d'un logement, prédiction, scénarios, avertissements
   tools.py                 outils exposés au LLM (schémas + exécution)
-  agent.py                 boucle de l'agent (Ollama)
+  agent.py                 boucle de l'agent, client LLM (Mistral, NVIDIA, Ollama)
 Front/
   app.py                   application Streamlit
 Training/
@@ -155,7 +169,8 @@ uv run python Training/experience_regression.py   # ~1 min
   parlant que la valeur exacte.
 - **Ventilation** : non contrainte et confondue avec l'âge du logement (les VMC sont plus récentes).
 - **Hors modèle** : système de chauffage, coût des travaux, aides, facture.
-- **Agent** : un LLM local de 7 milliards de paramètres peut remplir des paramètres non demandés ou mal choisir un
-  outil (voir « Choix de conception ») ; les appels sont affichés sous chaque réponse. Sur CPU, une réponse prend
-  1 à 3 minutes.
+- **Agent** : le LLM peut remplir des paramètres non demandés ou mal choisir un outil (constaté avec `qwen2.5:7b`,
+  voir « Choix de conception ») ; les appels sont affichés sous chaque réponse. Avec une API (Mistral, NVIDIA), les
+  questions et la description du logement sont envoyées à un service externe ; en local (Ollama), rien ne sort de la machine
+  mais une réponse prend 1 à 3 minutes sur CPU.
 - *Expérience tool use : à réaliser (jeu de questions annotées à la main).*

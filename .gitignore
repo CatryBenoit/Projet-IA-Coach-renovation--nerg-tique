@@ -10,10 +10,13 @@ __pycache__/
 # Modèles entraînés (régénérables via Training/train.py)
 models/*.joblib
 
-# Données volumineuses (DPE ADEME)
-Training/data/dpe/
+# Données DPE téléchargées (régénérables via download_dpe.py)
+Training/data/
 
 # IDE / OS
 .vscode/
 .idea/
 .DS_Store
+
+# Configuration locale de Claude Code
+.claude/

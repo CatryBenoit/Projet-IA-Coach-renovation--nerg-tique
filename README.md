@@ -17,57 +17,145 @@ ollama pull qwen2.5:7b       # modèle local qui supporte le tool use
 ## Lancement
 
 ```bash
-uv run python Training/prepare_data.py   # xlsx brut -> CSV aux colonnes renommées
-uv run python Training/train.py      # entraîne et enregistre le modèle dans models/
-uv run streamlit run Front/app.py    # lance l'application
+# 1. Données et modèle (une seule fois)
+uv run python Training/download_dpe.py           # échantillon de 50 000 DPE via l'API ADEME (~1 min)
+uv run python Training/prepare_dpe.py            # nettoyage -> Training/data/dpe_propre.csv
+uv run python Training/experience_regression.py  # expérience Ridge / XGBoost / XGBoost monotone (~1 min)
+uv run python Training/train.py                  # modèle retenu -> models/chauffage_dpe_xgb.joblib
+
+# 2. Application
+uv run streamlit run Front/app.py
 ```
+
+L'application a trois onglets :
+- **Coach** : le logement est décrit dans la barre latérale (type, période, surface, zone climatique, qualité
+  d'isolation, ventilation) ; le modèle prédit son besoin de chauffage et l'effet de chaque type de travaux ;
+  l'agent répond aux questions en langage naturel (les outils appelés et leurs résultats sont affichés).
+- **Expériences** : résultats de l'expérience régression.
+- **Données et limites** : sources, licences, variables, limites.
+
+### Agent (tool use)
+
+Le logement est connu de l'agent (saisi dans l'interface) : le LLM ne fournit que les **travaux** à simuler.
+
+| Outil | Paramètres | Rôle |
+|---|---|---|
+| `estimer_logement_actuel` | — | besoin actuel, total annuel, position parmi les DPE du même type |
+| `simuler_renovation` | `nom`, `travaux` (liste parmi murs, menuiseries, plancher_bas, plancher_haut), `niveau`, `ventilation` | un scénario « et si » : avant / après / écart |
+| `classer_travaux` | — | chaque type de travaux simulé et classé du plus au moins efficace |
+
+Choix de conception : une première version de `simuler_renovation` avait un paramètre optionnel par isolation ;
+`qwen2.5:7b` les remplissait **tous**, si bien que « isoler les murs » modifiait aussi les planchers (−46 % au lieu
+de −35 %). Une liste `travaux` + un `niveau` limite ce comportement ; les éléments déjà au niveau visé sont ignorés
+et signalés au LLM.
+
+De même, quand `classer_travaux` renvoyait une seule liste mêlant les travaux et la combinaison « tout isoler »,
+le LLM réordonnait et renommait les lignes. Le classement est maintenant **déjà trié, avec un rang**, la
+combinaison est donnée à part, et l'interface affiche sous la réponse le graphique calculé par l'outil :
+l'utilisateur peut vérifier ce que le LLM a recopié.
 
 ## Arborescence
 
-| Dossier     | Contenu |
-|-------------|---------|
-| `Training/` | données, notebooks d'exploration, script d'entraînement (`joblib.dump`) |
-| `models/`   | modèles entraînés (`.joblib`, non versionnés) |
-| `Back/`     | chargement des données/modèle, outils exposés au LLM, boucle de l'agent |
-| `Front/`    | application Streamlit |
-| `Cours/`    | support du cours inversé |
+```
+Back/
+  data.py                  chargement des DPE nettoyés, vocabulaire des variables
+  model.py                 modèle : validation d'un logement, prédiction, scénarios, avertissements
+  tools.py                 outils exposés au LLM (schémas + exécution)
+  agent.py                 boucle de l'agent (Ollama)
+Front/
+  app.py                   application Streamlit
+Training/
+  download_dpe.py          téléchargement d'un échantillon via l'API ADEME
+  prepare_dpe.py           nettoyage et encodage
+  experience_regression.py expérience Ridge / XGBoost / XGBoost monotone
+  train.py                 entraînement du modèle retenu (joblib.dump)
+  notebooks/exploration.ipynb
+  resultats/               sorties de l'expérience (CSV, graphique)
+  data/                    CSV DPE (non versionnés, régénérables)
+models/                    modèle .joblib (non versionné) et ses mesures .json
+Cours/                     support du cours inversé
+```
 
 ## Données
 
-- **Energy Efficiency** — A. Tsanas, A. Xifara (2012), UCI Machine Learning Repository,
-  <https://archive.ics.uci.edu/dataset/242/energy+efficiency>, licence **CC BY 4.0**.
-  768 bâtiments simulés (Ecotect), 8 variables, cibles : besoin de chauffage (Y1) et de refroidissement (Y2).
-  Colonnes renommées par `Training/prepare_data.py` :
-
-  | UCI | Nom utilisé | Signification |
-  |-----|-------------|---------------|
-  | X1 | `compacite_relative` | compacité relative (0,62 à 0,98) |
-  | X2 | `surface_enveloppe_m2` | surface de l'enveloppe : murs + toit + plancher (m²) |
-  | X3 | `surface_murs_m2` | surface des murs (m²) |
-  | X4 | `surface_toit_m2` | surface du toit (m²) |
-  | X5 | `hauteur_m` | hauteur : 3,5 m ou 7 m |
-  | X6 | `orientation` | 2 = Nord, 3 = Est, 4 = Sud, 5 = Ouest |
-  | X7 | `part_vitrage` | surface vitrée : 0, 10, 25 ou 40 % de la surface au sol |
-  | X8 | `repartition_vitrage` | 0 = aucun, 1 = uniforme, 2–5 = surtout N/E/S/O |
-  | Y1 | `besoin_chauffage_kwh_m2` | besoin de chauffage (kWh/m²) — **cible** |
-  | Y2 | `besoin_refroidissement_kwh_m2` | besoin de refroidissement (kWh/m²) |
-- *(Variante)* **DPE des logements existants** — ADEME, licence Etalab,
-  <https://www.data.gouv.fr/datasets/dpe-logements-existants-depuis-juillet-2021>.
+- **DPE Logements existants (depuis juillet 2021)** — ADEME, **Licence Ouverte / Etalab 2.0**,
+  <https://data.ademe.fr/datasets/dpe03existant> (référencé sur
+  [data.gouv.fr](https://www.data.gouv.fr/datasets/dpe-logements-existants-depuis-juillet-2021)).
+  ~16 millions de DPE réels ; on télécharge un échantillon aléatoire de 50 000 DPE de **logements individuels**
+  (maisons, appartements), sans adresse. Après nettoyage : 46 727 DPE.
+  Cible : besoin de chauffage annuel / surface habitable (kWh/m²/an).
+  Entrées : type, période de construction, surface, hauteur, niveaux, zone climatique, altitude, inertie,
+  **qualité d'isolation** (murs, menuiseries, plancher bas, plancher haut), ventilation.
+  Exclues car calculées à partir de la cible ou de l'isolation (fuite) : `ubat`, étiquette DPE, consommations.
 
 ## Exploration des données
 
-Notebook : [`Training/notebooks/01_exploration.ipynb`](Training/notebooks/01_exploration.ipynb).
+Notebook : [`Training/notebooks/exploration.ipynb`](Training/notebooks/exploration.ipynb)
 
-- **Plan factoriel complet** : 12 formes × 4 orientations × 16 configurations de vitrage = 768. Aucune valeur manquante.
-- **Redondances** : `surface_enveloppe_m2 = surface_murs_m2 + 2 × surface_toit_m2` exactement ; compacité et enveloppe corrélées à −0,99.
-- **Cible bimodale** pilotée par la hauteur (≈ 13 kWh/m² pour 3,5 m, ≈ 31 kWh/m² pour 7 m) ; la forme seule explique R² = 0,91.
-- **Orientation sans effet** ; la surface vitrée augmente le besoin (14,3 → 25,4 kWh/m² de 0 à 40 %).
-- **Aucune variable d'isolation** : seuls les scénarios de vitrage sont évaluables par le modèle.
+- Données **bruitées** : DPE « générés depuis l'immeuble » (besoin de tout l'immeuble), surfaces de 4 020 m², etc. → filtrés.
+- Cible asymétrique (médiane 93 kWh/m²/an, longue traîne) ; maisons > appartements.
+- **Isolation des murs = levier le plus fort** : besoin médian 127 → 48 kWh/m²/an d'« insuffisante » à « très bonne ».
+- Isolation fortement liée à l'époque de construction → les scénarios « et si » sont des extrapolations.
+- Premiers tests (split 80/20) :
+
+  | Modèle | MAE (kWh/m²/an) | R² |
+  |---|---|---|
+  | référence (moyenne) | 54,2 | 0,00 |
+  | Ridge | 33,4 | 0,58 |
+  | XGBoost | 28,6 | 0,66 |
+  | XGBoost + ubat (fuite, écarté) | 22,8 | 0,78 |
+
+- Scénario XGBoost, maisons aux murs insuffisants → très bons : gain médian ≈ 40 % ; quelques scénarios incohérents
+  (isoler fait *monter* la prédiction, jusqu'à 3 % des cas pour le plancher bas) → piste : contraintes de monotonie.
 
 ## Notions et expériences
 
-_À compléter._
+### Expérience régression : Ridge vs XGBoost vs XGBoost monotone
+
+Script : [`Training/experience_regression.py`](Training/experience_regression.py) — résultats dans `Training/resultats/`.
+
+```bash
+uv run python Training/experience_regression.py   # ~1 min
+```
+
+- **Données** : 46 727 DPE, validation croisée 5 plis (chaque DPE sert une fois de test, jamais vu à l'entraînement).
+- **Précision** : MAE en kWh/m²/an (erreur moyenne en valeur absolue, lisible dans l'unité de la cible et peu sensible
+  à la longue traîne des passoires thermiques).
+- **Cohérence** : pour chaque logement de test, on simule chaque amélioration possible d'un levier d'isolation
+  (murs, menuiseries, plancher bas, plancher haut ; ex. « insuffisante » → « bonne »), soit 283 220 scénarios.
+  Un scénario est **incohérent** si mieux isoler fait *monter* le besoin prédit.
+- **XGBoost monotone** : mêmes hyperparamètres, plus `monotone_constraints = -1` sur les 4 variables d'isolation
+  (la prédiction ne peut que baisser ou rester stable quand l'isolation s'améliore).
+
+| Modèle | MAE (± écart-type) | R² | Scénarios incohérents | Gain médian « murs insuffisants → très bons » |
+|---|---|---|---|---|
+| Ridge | 33,2 ± 0,2 | 0,58 | 0 % | 36 % |
+| XGBoost | **28,4 ± 0,2** | 0,66 | **5,2 %** (14 725) | 41 % |
+| XGBoost monotone | 28,7 ± 0,2 | 0,65 | **0 %** | 39 % |
+
+![Expérience régression](Training/resultats/experience_regression.png)
+
+**Lecture :**
+- XGBoost réduit l'erreur de 14 % par rapport à Ridge : les effets ne sont pas linéaires et interagissent.
+- Sans contrainte, **1 scénario sur 20** dit qu'isoler augmente le chauffage : inacceptable pour un coach.
+- La contrainte de monotonie supprime toutes ces incohérences pour **+0,3 kWh/m²/an de MAE** (+1 %), un coût
+  observé sur les 5 plis mais du même ordre que l'écart-type entre plis.
+- Ridge est cohérent ici parce que ses coefficients d'isolation sont négatifs, mais rien ne le garantit (un seul effet
+  pour tous les logements, quelle que soit la zone ou le type).
+
+→ **Modèle retenu pour l'application : XGBoost monotone.**
 
 ## Limites
 
-_À compléter._
+- **Corrélation, pas causalité** : le modèle compare des logements *différents* ; le gain prédit n'est pas mesuré
+  sur des logements réellement rénovés.
+- **Extrapolation** : un logement ancien aux murs très bien isolés est rare dans les données ; l'application le
+  signale quand il y a moins de 30 DPE comparables (même type, même période, même niveau).
+- **Bruit** : erreur moyenne ≈ 29 kWh/m²/an sur la valeur absolue (R² ≈ 0,66) ; l'écart entre scénarios est plus
+  parlant que la valeur exacte.
+- **Ventilation** : non contrainte et confondue avec l'âge du logement (les VMC sont plus récentes).
+- **Hors modèle** : système de chauffage, coût des travaux, aides, facture.
+- **Agent** : un LLM local de 7 milliards de paramètres peut remplir des paramètres non demandés ou mal choisir un
+  outil (voir « Choix de conception ») ; les appels sont affichés sous chaque réponse. Sur CPU, une réponse prend
+  1 à 3 minutes.
+- *Expérience tool use : à réaliser (jeu de questions annotées à la main).*

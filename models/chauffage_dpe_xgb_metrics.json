@@ -1,0 +1,72 @@
+{
+  "modele": "XGBRegressor monotone (isolation : -1)",
+  "params": {
+    "learning_rate": 0.05,
+    "max_depth": 6,
+    "monotone_constraints": {
+      "isolation_murs": -1,
+      "isolation_menuiseries": -1,
+      "isolation_plancher_bas": -1,
+      "isolation_plancher_haut": -1
+    },
+    "n_estimators": 600
+  },
+  "features": [
+    "periode_construction",
+    "surface_habitable_m2",
+    "hauteur_sous_plafond_m",
+    "nombre_niveaux",
+    "classe_altitude",
+    "inertie",
+    "isolation_murs",
+    "isolation_menuiseries",
+    "isolation_plancher_bas",
+    "isolation_plancher_haut",
+    "type_batiment",
+    "zone_climatique",
+    "ventilation"
+  ],
+  "target": "besoin_chauffage_kwh_m2",
+  "n_lignes": 46727,
+  "test_20pct": {
+    "MAE": 28.822237391046354,
+    "RMSE": 40.933414073852994,
+    "R2": 0.6578611187073203
+  },
+  "experience_regression": {
+    "Ridge": {
+      "MAE": 33.16996399722516,
+      "MAE_ecart_type": 0.20172312230125725,
+      "RMSE": 45.232800481062135,
+      "R2": 0.5770888223053143,
+      "pct_incoherents": 0.0,
+      "pct_incoherents_ecart_type": 0.0,
+      "scenarios_incoherents": 0,
+      "scenarios_testes": 283220,
+      "gain_median_murs_pct": 35.57845080825758
+    },
+    "XGBoost": {
+      "MAE": 28.44761757579996,
+      "MAE_ecart_type": 0.19640139998809347,
+      "RMSE": 40.84260447143061,
+      "R2": 0.655189468766566,
+      "pct_incoherents": 5.199477034069576,
+      "pct_incoherents_ecart_type": 0.4319726015131364,
+      "scenarios_incoherents": 14725,
+      "scenarios_testes": 283220,
+      "gain_median_murs_pct": 40.78620147705078
+    },
+    "XGBoost monotone": {
+      "MAE": 28.743156665273393,
+      "MAE_ecart_type": 0.21845581503970407,
+      "RMSE": 40.99876158989499,
+      "R2": 0.652555377263125,
+      "pct_incoherents": 0.0,
+      "pct_incoherents_ecart_type": 0.0,
+      "scenarios_incoherents": 0,
+      "scenarios_testes": 283220,
+      "gain_median_murs_pct": 38.997552490234376
+    }
+  },
+  "entraine_le": "2026-12-01T11:19:00+00:00"
+}

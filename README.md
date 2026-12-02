@@ -41,12 +41,15 @@ uv run python Training/train.py                  # modèle retenu -> models/chau
 uv run streamlit run Front/app.py
 ```
 
-L'application a trois onglets :
-- **Coach** : le logement est décrit dans la barre latérale (type, période, surface, zone climatique, qualité
-  d'isolation, ventilation) ; le modèle prédit son besoin de chauffage et l'effet de chaque type de travaux ;
-  l'agent répond aux questions en langage naturel (les outils appelés et leurs résultats sont affichés).
-- **Expériences** : résultats de l'expérience régression.
-- **Données et limites** : sources, licences, variables, limites.
+L'application tient sur une page :
+- **Votre logement** (barre latérale) : type (et étage pour un appartement), année de construction, surface,
+  département (la zone climatique en est déduite), qualité d'isolation de chaque paroi avec une description concrète
+  de chaque niveau, ventilation. L'isolation et la ventilation sont **pré-remplies avec l'état le plus fréquent** dans
+  les DPE du même type et de la même époque : l'utilisateur n'a qu'à corriger ce qu'il connaît.
+- **Diagnostic** : besoin de chauffage prédit, total annuel, position parmi les logements du même type, et effet
+  estimé de chaque type de travaux.
+- **Questions au coach** : l'agent répond en langage naturel ; les outils appelés et leurs résultats sont affichés
+  sous chaque réponse. Le LLM se choisit dans un menu.
 
 ### Agent (tool use)
 
@@ -55,8 +58,13 @@ Le logement est connu de l'agent (saisi dans l'interface) : le LLM ne fournit qu
 | Outil | Paramètres | Rôle |
 |---|---|---|
 | `estimer_logement_actuel` | — | besoin actuel, total annuel, position parmi les DPE du même type |
-| `simuler_renovation` | `nom`, `travaux` (liste parmi murs, menuiseries, plancher_bas, plancher_haut), `niveau`, `ventilation` | un scénario « et si » : avant / après / écart |
+| `simuler_renovation` | `nom`, `travaux` (liste parmi murs, menuiseries, plancher_bas, plancher_haut), `niveau`, `ventilation` | un scénario « et si » : avant / après / écart, plus de quoi conseiller (isolations plus efficaces, meilleure isolation à ajouter ensuite) |
 | `classer_travaux` | — | chaque type de travaux simulé et classé du plus au moins efficace |
+
+Posture de coach : après une simulation, l'agent ne se contente pas du chiffre demandé ; il dit si une autre
+isolation ferait mieux (ou confirme que c'est le meilleur choix), propose l'étape suivante et relance. Ces
+comparaisons sont **calculées par l'outil** (`pour_conseiller`), pas par le LLM, et affichées dans le
+graphique sous la réponse.
 
 Choix de conception : une première version de `simuler_renovation` avait un paramètre optionnel par isolation ;
 `qwen2.5:7b` les remplissait **tous**, si bien que « isoler les murs » modifiait aussi les planchers (−46 % au lieu
@@ -73,6 +81,7 @@ l'utilisateur peut vérifier ce que le LLM a recopié.
 ```
 Back/
   data.py                  chargement des DPE nettoyés, vocabulaire des variables
+  departements.py          département -> zone climatique (pour le formulaire)
   model.py                 modèle : validation d'un logement, prédiction, scénarios, avertissements
   tools.py                 outils exposés au LLM (schémas + exécution)
   agent.py                 boucle de l'agent, client LLM (Mistral, NVIDIA, Ollama)

@@ -196,6 +196,18 @@ def nb_comparables(logement: dict, levier: str) -> int:
     return eff.get(logement["type_batiment"], {}).get(p, {}).get(levier, {}).get(str(logement[levier]), 0)
 
 
+def valeurs_typiques(type_batiment: str, periode: str) -> dict:
+    """Niveau le plus fréquent de chaque levier (isolations, ventilation) parmi les DPE de même type et période :
+    sert à pré-remplir le formulaire quand l'utilisateur ne connaît pas l'état de son logement."""
+    eff = charger_modele()["effectifs"].get(type_batiment, {}).get(PERIODES.index(periode), {})
+    typiques = {}
+    for levier in LEVIERS:
+        comptes = {k: v for k, v in eff.get(levier, {}).items() if k not in (SANS_OBJET, "inconnue")}
+        if comptes:
+            typiques[levier] = max(comptes, key=comptes.get)
+    return typiques
+
+
 def avertissements(logement: dict, leviers: list[str] | None = None) -> list[str]:
     """Signale les combinaisons rares dans les données (le modèle extrapole)."""
     msgs = []

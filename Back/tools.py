@@ -10,8 +10,8 @@ puisse corriger son appel plutôt que de faire planter la boucle de l'agent.
 import json
 
 from Back.data import ISOLATIONS, VENTILATIONS
-from Back.model import (NIVEAUX, SANS_OBJET, LogementInvalide, avertissements, classer_travaux, comparer, decrire,
-                        percentile, predire)
+from Back.model import (NIVEAUX, NOMS_TRAVAUX, SANS_OBJET, LogementInvalide, avertissements, classer_travaux,
+                        comparer, decrire, percentile, predire)
 
 _ISOLATION = {"type": "string", "enum": NIVEAUX}
 ELEMENTS = {"murs": "isolation_murs", "menuiseries": "isolation_menuiseries",
@@ -87,10 +87,45 @@ def _simuler(logement: dict, nom: str | None = None, travaux: list[str] | str | 
     if not modifications:
         raise LogementInvalide("aucun changement à simuler" + (f" ({'; '.join(ignores)})" if ignores else
                                " : renseigner `travaux` (et `niveau`) ou `ventilation`."))
-    nom = nom or ("isoler " + ", ".join(travaux or []) if travaux else f"ventilation {ventilation}")
+    nom = nom or " + ".join([*(NOMS_TRAVAUX[c] for c in modifications if c in NOMS_TRAVAUX),
+                             *([f"installer une {VENTILATIONS[ventilation]}"] if "ventilation" in modifications else [])])
     res = comparer(logement, {nom: modifications})
     s = res["scenarios"][0]
-    return {"unite": res["unite"], "avant": res["actuel"], **s, **({"ignores": ignores} if ignores else {})}
+    return {"unite": res["unite"], "avant": res["actuel"], **s, **({"ignores": ignores} if ignores else {}),
+            **_conseils(logement, modifications, s)}
+
+
+def _isolations_possibles(logement: dict, exclues=()) -> dict[str, dict]:
+    """Isolations encore améliorables (-> « très bonne »), hors celles déjà dans le scénario."""
+    return {NOMS_TRAVAUX[c]: {c: "très bonne"} for c in NOMS_TRAVAUX
+            if c not in exclues and logement[c] not in (SANS_OBJET, "très bonne")}
+
+
+def _conseils(logement: dict, modifications: dict, scenario: dict) -> dict:
+    """Ce qu'un coach ajouterait au résultat : y a-t-il une isolation plus efficace que celle demandée, et
+    quelle isolation combiner ensuite. Calculé ici (et non laissé au LLM) pour que tous les chiffres viennent
+    du modèle ; limité à l'isolation, plus fiable que la ventilation (voir avertissements)."""
+    autres = _isolations_possibles(logement, exclues=modifications)
+    res = comparer(logement, autres)["scenarios"] if autres else []
+    plus_efficaces = sorted((a for a in res if a["ecart"] < scenario["ecart"]), key=lambda a: a["ecart"])
+    graphique = [*plus_efficaces]  # scénarios affichés par l'interface à côté du scénario simulé
+    conseils = {
+        "isolations_plus_efficaces": [{"travaux": a["nom"], "gain_kwh_m2_an": -a["ecart"], "gain_pct": -a["ecart_pct"]}
+                                      for a in plus_efficaces],
+    }
+    if not plus_efficaces:
+        conseils["verdict"] = ("Aucune autre isolation seule ne fait mieux : c'est le choix le plus efficace "
+                               "pour ce logement." if autres else "Il ne reste pas d'autre isolation à améliorer.")
+    if autres:  # meilleure isolation à ajouter au scénario simulé
+        combis = comparer(logement, {nom: {**modifications, **m} for nom, m in autres.items()})
+        meilleur = min(combis["scenarios"], key=lambda c: c["ecart"])
+        graphique.append({**meilleur, "nom": f"{scenario['nom']} + {meilleur['nom']}"})
+        conseils["etape_suivante"] = {
+            "ajouter": meilleur["nom"],
+            "besoin_apres_scenario_plus_ajout": meilleur["besoin"],
+            "gain_total_kwh_m2_an": -meilleur["ecart"], "gain_total_pct": -meilleur["ecart_pct"],
+        }
+    return {"pour_conseiller": conseils, "_alternatives": graphique}
 
 
 def _classer(logement: dict) -> dict:

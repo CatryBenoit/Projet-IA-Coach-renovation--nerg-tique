@@ -15,6 +15,12 @@ uv sync                      # crée .venv (Python 3.12) et installe les dépend
 cp .env.example .env         # puis renseigner la clé du fournisseur choisi
 ```
 
+**Sous Windows** : `copy .env.example .env` au lieu de `cp`. Si `uv sync` ou un import (scikit-learn, XGBoost)
+échoue avec « Une stratégie de contrôle d'application a bloqué ce fichier » (os error 4551), c'est le **Contrôle
+intelligent des applications** de Windows 11 qui bloque les binaires non signés : installer Python 3.12 depuis
+python.org et lancer `uv sync --python-preference only-system` ; si l'erreur persiste, désactiver ce contrôle dans
+Sécurité Windows → Contrôle des applications et du navigateur (l'antivirus reste actif).
+
 Les clés API ne sont **jamais** dans le code ni dans le dépôt : elles sont lues dans `.env`, exclu par `.gitignore`.
 
 | `LLM_PROVIDER` | Clé (`.env`) | Modèle par défaut |
@@ -36,6 +42,7 @@ uv run python Training/download_dpe.py           # échantillon de 50 000 DPE vi
 uv run python Training/prepare_dpe.py            # nettoyage -> Training/data/dpe_propre.csv
 uv run python Training/experience_regression.py  # expérience Ridge / XGBoost / XGBoost monotone (~1 min)
 uv run python Training/train.py                  # modèle retenu -> models/chauffage_dpe_xgb.joblib
+uv run python Training/experience_tool_use.py    # expérience tool use (30 questions, LLM dont la clé est dans .env)
 
 # 2. Application
 uv run streamlit run Front/app.py
@@ -92,6 +99,8 @@ Training/
   prepare_dpe.py           nettoyage et encodage
   experience_regression.py expérience Ridge / XGBoost / XGBoost monotone
   train.py                 entraînement du modèle retenu (joblib.dump)
+  questions_tool_use.json  30 questions annotées à la main (outil et paramètres attendus)
+  experience_tool_use.py   expérience tool use : comparaison de LLM sur ces questions
   notebooks/exploration.ipynb
   resultats/               sorties de l'expérience (CSV, graphique)
   data/                    CSV DPE (non versionnés, régénérables)
@@ -168,6 +177,37 @@ uv run python Training/experience_regression.py   # ~1 min
 
 → **Modèle retenu pour l'application : XGBoost monotone.**
 
+### Expérience tool use : l'agent appelle-t-il le bon outil ? (Mistral vs qwen2.5:7b local)
+
+Script : [`Training/experience_tool_use.py`](Training/experience_tool_use.py) — jeu de test :
+[`Training/questions_tool_use.json`](Training/questions_tool_use.json) — résultats dans `Training/resultats/`.
+
+```bash
+uv run python Training/experience_tool_use.py mistral ollama   # ~2 min avec Mistral, 30 à 90 min avec Ollama sur CPU
+```
+
+- **Jeu de test annoté à la main** : 30 questions posées sur le logement d'exemple (maison 1948-1974, mal isolée),
+  chacune avec le ou les appels d'outils attendus :
+
+  | Catégorie | Questions | Attendu |
+  |---|---|---|
+  | estimer | 5 (« Mon logement est-il performant ? ») | `estimer_logement_actuel` |
+  | classer | 5 (« Par quoi commencer ? ») | `classer_travaux` |
+  | simuler | 10 (« Et si j'isolais les combles ? ») | `simuler_renovation` avec les bons `travaux` / `niveau` / `ventilation` |
+  | comparer | 4 (« Murs ou toiture ? ») | **deux** appels à `simuler_renovation` |
+  | hors champ | 6 (« Et si j'installais une pompe à chaleur ? ») | **aucun** outil : le modèle ne sait pas répondre |
+
+- **Métriques** (en % des questions) :
+  - **outil correct** : l'ensemble des outils appelés est exactement celui attendu ;
+  - **appel correct** : en plus, les paramètres sont les bons (le nom du scénario n'est pas évalué ; « niveau »
+    absent = « très bonne », la valeur par défaut de l'outil).
+- **Comparaison** : un LLM en ligne (Mistral) et un LLM local de 7 milliards de paramètres (qwen2.5:7b avec Ollama),
+  avec le même prompt système et les mêmes outils. Chaque question est posée à un agent neuf (sans historique).
+- **Point de vigilance** : la catégorie « hors champ » ne suffit pas seule (un agent qui n'appelle jamais d'outil
+  y aurait 100 %) ; c'est le score sur l'ensemble des catégories qui compte.
+
+**Résultats :** *à compléter après exécution* (`Training/resultats/experience_tool_use.csv`).
+
 ## Limites
 
 - **Corrélation, pas causalité** : le modèle compare des logements *différents* ; le gain prédit n'est pas mesuré
@@ -182,4 +222,6 @@ uv run python Training/experience_regression.py   # ~1 min
   voir « Choix de conception ») ; les appels sont affichés sous chaque réponse. Avec une API (Mistral, NVIDIA), les
   questions et la description du logement sont envoyées à un service externe ; en local (Ollama), rien ne sort de la machine
   mais une réponse prend 1 à 3 minutes sur CPU.
-- *Expérience tool use : à réaliser (jeu de questions annotées à la main).*
+- **Évaluation du tool use** : 30 questions rédigées par nous, sur un seul logement : elles ne couvrent pas toutes les
+  formulations possibles ; la qualité du texte de la réponse (chiffres bien recopiés, conseils) n'est pas notée
+  automatiquement.

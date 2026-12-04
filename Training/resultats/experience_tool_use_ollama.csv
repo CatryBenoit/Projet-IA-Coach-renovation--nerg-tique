@@ -1,0 +1,7 @@
+fournisseur,categorie,outil_correct,appel_correct,duree_mediane_s
+ollama,TOTAL,76.7,50.0,107.0
+ollama,classer,80.0,80.0,
+ollama,comparer,50.0,50.0,
+ollama,estimer,100.0,100.0,
+ollama,hors_champ,33.3,33.3,
+ollama,simuler,100.0,20.0,

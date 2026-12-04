@@ -206,7 +206,33 @@ uv run python Training/experience_tool_use.py mistral ollama   # ~2 min avec Mis
 - **Point de vigilance** : la catégorie « hors champ » ne suffit pas seule (un agent qui n'appelle jamais d'outil
   y aurait 100 %) ; c'est le score sur l'ensemble des catégories qui compte.
 
-**Résultats :** *à compléter après exécution* (`Training/resultats/experience_tool_use.csv`).
+**Résultats** (`Training/resultats/experience_tool_use_<fournisseur>.csv`, détail question par question dans
+`…_detail.csv`) :
+
+| Catégorie | qwen2.5:7b (Ollama, CPU) : outil correct | qwen2.5:7b : appel correct | Mistral : outil correct | Mistral : appel correct |
+|---|---|---|---|---|
+| estimer (5) | 100 % | 100 % | *à compléter* | *à compléter* |
+| classer (5) | 80 % | 80 % | | |
+| simuler (10) | 100 % | 20 % | | |
+| comparer (4) | 50 % | 50 % | | |
+| hors champ (6) | 33 % | 33 % | | |
+| **Total (30)** | **77 %** | **50 %** | | |
+| Durée médiane d'une réponse | 107 s | | | |
+
+**Lecture (qwen2.5:7b) :**
+- **Choisir l'outil** marche bien quand la question est directe : 19 bons outils sur 20 pour estimer, classer et
+  simuler. La description des outils suffit.
+- **Remplir les paramètres** est le point faible : 8 simulations sur 10 ont le bon outil mais de mauvais paramètres.
+  Valeurs hors liste (`"toiture"` au lieu de `"plancher_haut"`, `"bon"` au lieu de `"bonne"`, `"ventilation"` ou
+  `"pompe_a_chaleur"` dans `travaux`), appels répétés à l'identique, ou plusieurs niveaux simulés alors qu'un seul
+  était demandé.
+- **Hors champ** : le petit modèle veut presque toujours appeler un outil (« aides » → `estimer_logement_actuel`,
+  « panneaux solaires » → isoler la toiture). Le texte finit souvent par dire que la question sort du champ, mais
+  l'appel inutile montre qu'il ne « sait » pas qu'aucun outil ne convient.
+- **Risque observé** : quand un appel échoue (paramètre invalide), qwen a parfois **inventé des chiffres**
+  (« 105 → 95 kWh/m²/an » pour la VMC hygroréglable, alors que l'outil n'avait rien renvoyé) : c'est pour ce cas que
+  l'interface affiche les appels et leurs résultats sous chaque réponse.
+- **Comparer** : 2 sur 4 ; « murs ou toiture ? » a donné une simple estimation au lieu de deux simulations.
 
 ## Limites
 

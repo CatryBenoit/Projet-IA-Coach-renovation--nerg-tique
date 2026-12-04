@@ -86,31 +86,45 @@ def lancer(fournisseurs: list[str]) -> pd.DataFrame:
     lignes = []
     for f in fournisseurs:
         print(f"\n=== {LLM(f).description} ({len(questions)} questions) ===")
+        erreurs_de_suite = 0
         for q in questions:
             try:
                 obtenus, reponse, duree = poser(f, q["question"])
-                score = evaluer(q["attendus"], obtenus)
+                score = {**evaluer(q["attendus"], obtenus), "erreur": False}
+                erreurs_de_suite = 0
             except Exception as e:  # une erreur réseau ne doit pas arrêter toute l'expérience
                 obtenus, reponse, duree = [], f"ERREUR : {e}", float("nan")
-                score = {"outil_correct": False, "appel_correct": False}
-            marque = "✔" if score["appel_correct"] else ("~" if score["outil_correct"] else "✘")
+                # une question en erreur n'est PAS une mauvaise réponse du LLM : exclue des scores (voir resumer)
+                score = {"outil_correct": False, "appel_correct": False, "erreur": True}
+                erreurs_de_suite += 1
+            marque = "!" if score["erreur"] else ("✔" if score["appel_correct"] else ("~" if score["outil_correct"] else "✘"))
             print(f"{marque} {q['id']:>2} [{q['categorie']}] {q['question']}  -> "
                   f"{[normaliser(o) for o in obtenus] or 'aucun outil'}  ({duree:.1f}s)")
             lignes.append({"fournisseur": f, "id": q["id"], "categorie": q["categorie"], "question": q["question"],
                            **score, "attendus": json.dumps(q["attendus"], ensure_ascii=False),
                            "obtenus": json.dumps(obtenus, ensure_ascii=False), "duree_s": duree,
                            "reponse": reponse})
+            if score["erreur"]:
+                print(f"   {reponse[:200]}")
+                if erreurs_de_suite >= 3:  # LLM injoignable (clé, abonnement, Ollama éteint…) : inutile d'insister
+                    print(f"   3 erreurs de suite : {f} abandonné.")
+                    break
             time.sleep(PAUSE)
     return pd.DataFrame(lignes)
 
 
 def resumer(df: pd.DataFrame) -> pd.DataFrame:
-    """Pourcentages d'outils et d'appels corrects, au total et par catégorie de question."""
-    total = df.groupby("fournisseur")[["outil_correct", "appel_correct"]].mean().mul(100)
-    total["duree_mediane_s"] = df.groupby("fournisseur")["duree_s"].median()
+    """Pourcentages d'outils et d'appels corrects, au total et par catégorie, sur les questions SANS erreur."""
+    erreurs = df.groupby("fournisseur")["erreur"].sum()
+    ok = df[~df["erreur"]]
+    total = ok.groupby("fournisseur")[["outil_correct", "appel_correct"]].mean().mul(100)
+    total["questions_evaluees"] = ok.groupby("fournisseur").size()
+    total["questions_en_erreur"] = erreurs
+    total["duree_mediane_s"] = ok.groupby("fournisseur")["duree_s"].median()
     total.insert(0, "categorie", "TOTAL")
-    par_cat = (df.groupby(["fournisseur", "categorie"])[["outil_correct", "appel_correct"]].mean().mul(100)
+    par_cat = (ok.groupby(["fournisseur", "categorie"])[["outil_correct", "appel_correct"]].mean().mul(100)
                .reset_index("categorie"))
+    par_cat["questions_evaluees"] = ok.groupby(["fournisseur", "categorie"]).size().values
     return pd.concat([total, par_cat]).round(1)
 
 
@@ -119,11 +133,16 @@ if __name__ == "__main__":
     if not choisis:
         sys.exit("Aucun fournisseur disponible : renseigner une clé dans .env (voir .env.example) ou lancer Ollama.")
     df = lancer(choisis)
+    if df["erreur"].all():
+        sys.exit("\nAucune question n'a pu être posée : vérifier la clé et l'abonnement (.env) ou qu'Ollama tourne. "
+                 "Résultats précédents conservés.")
     OUT.mkdir(exist_ok=True)
-    df.to_csv(OUT / "experience_tool_use_detail.csv", index=False)
+    # un fichier par fournisseur : lancer Mistral puis Ollama n'écrase pas les résultats du premier
+    suffixe = "_" + "_".join(choisis)
+    df.to_csv(OUT / f"experience_tool_use{suffixe}_detail.csv", index=False)
     resume = resumer(df)
-    resume.to_csv(OUT / "experience_tool_use.csv")
-    print("\nRésultats (% de questions) :")
+    resume.to_csv(OUT / f"experience_tool_use{suffixe}.csv")
+    print("\nRésultats (% des questions évaluées ; les questions en erreur sont exclues) :")
     print(resume.to_string())
-    print(f"\nDétail  -> {(OUT / 'experience_tool_use_detail.csv').relative_to(ROOT)}")
-    print(f"Résumé  -> {(OUT / 'experience_tool_use.csv').relative_to(ROOT)}")
+    print(f"\nDétail  -> Training/resultats/experience_tool_use{suffixe}_detail.csv")
+    print(f"Résumé  -> Training/resultats/experience_tool_use{suffixe}.csv")

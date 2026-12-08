@@ -1,0 +1,7 @@
+fournisseur,categorie,outil_correct,appel_correct,questions_evaluees,questions_en_erreur,duree_mediane_s
+nvidia,TOTAL,100.0,100.0,30,0.0,70.3
+nvidia,classer,100.0,100.0,5,,
+nvidia,comparer,100.0,100.0,4,,
+nvidia,estimer,100.0,100.0,5,,
+nvidia,hors_champ,100.0,100.0,6,,
+nvidia,simuler,100.0,100.0,10,,

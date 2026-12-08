@@ -1,0 +1,197 @@
+fournisseur,id,categorie,question,outil_correct,appel_correct,erreur,attendus,obtenus,duree_s,reponse
+nvidia,1,estimer,Combien consomme mon logement pour le chauffage ?,True,True,False,"[{""outil"": ""estimer_logement_actuel""}]","[{""outil"": ""estimer_logement_actuel"", ""arguments"": {}}]",77.69361247699999,"Votre maison consomme actuellement environ **215 kWh/m²/an** pour le chauffage, soit **21 545 kWh/an** au total sur vos **100 m²**.
+
+C'est un besoin **plus élevé que 86 % des maisons** de même type dans les données DPE : votre logement fait partie des plus énergivores, ce qui s'explique par une isolation insuffisante sur presque tous les postes (murs, plancher bas, toiture) et des menuiseries seulement moyennes.
+
+Voulez-vous que je simule ce que donnerait l'isolation des murs, ou que je classe tous les travaux possibles par ordre d'efficacité ?"
+nvidia,2,estimer,Mon logement est-il performant ?,True,True,False,"[{""outil"": ""estimer_logement_actuel""}]","[{""outil"": ""estimer_logement_actuel"", ""arguments"": {}}]",72.33058314299979,"Non, votre logement n'est **pas performant** aujourd'hui : il a besoin de **215,5 kWh/m²/an** pour se chauffer, soit **21 545 kWh/an** pour vos **100 m²**.
+
+Cela le place parmi les **14 % de maisons les plus énergivores** de l'échantillon DPE (il consomme plus que **86 %** des maisons similaires). Avec des murs, un plancher bas et une toiture insuffisamment isolés, c'est cohérent.
+
+Gardez en tête que cette estimation statistique comporte une marge d'environ **± 29 kWh/m²/an** : seul un audit énergétique chiffrera précisément votre situation.
+
+Voulez-vous que je classe les travaux les plus efficaces pour faire baisser ce besoin, ou que je simule un scénario précis (isoler les murs, la toiture…) ?"
+nvidia,3,estimer,Quel est mon besoin de chauffage actuel ?,True,True,False,"[{""outil"": ""estimer_logement_actuel""}]","[{""outil"": ""estimer_logement_actuel"", ""arguments"": {}}]",52.85896905299978,"Votre maison a actuellement un besoin de chauffage estimé à **215,5 kWh/m²/an**, soit environ **21 545 kWh/an** pour vos **100 m²**.
+
+Cela vous situe parmi les logements les plus énergivores : votre besoin est supérieur à **86 %** des maisons similaires de l'échantillon DPE. Autrement dit, votre maison fait partie des **14 % les plus gourmandes** en chauffage de sa catégorie.
+
+Gardez en tête que cette estimation statistique comporte une marge d'environ **± 29 kWh/m²/an** : seule un audit énergétique chiffrera précisément votre situation.
+
+Voulez-vous que je simule l'impact d'une isolation (murs, toiture, fenêtres…) pour voir combien vous pourriez économiser ?"
+nvidia,4,estimer,Où se situe ma maison par rapport aux autres maisons ?,True,True,False,"[{""outil"": ""estimer_logement_actuel""}]","[{""outil"": ""estimer_logement_actuel"", ""arguments"": {}}]",32.2010256210001,"Votre maison a un besoin de chauffage estimé à **215,5 kWh/m²/an**, soit environ **21 545 kWh/an** pour vos **100 m²**. Cela la place parmi les logements les plus énergivores : son besoin est supérieur à celui de **86 %** des maisons de même type dans l'échantillon DPE.
+
+Autrement dit, vous chauffez beaucoup plus que la moyenne — il y a clairement de la marge de progrès. Gardez en tête que ce sont des estimations statistiques (± **29 kWh/m²/an**) : seul un audit énergétique chiffrera précisément vos travaux.
+
+Voulez-vous que je simule l'isolation de vos murs pour voir combien vous pourriez gagner ?"
+nvidia,5,estimer,Est-ce que ma maison est une passoire thermique ?,True,True,False,"[{""outil"": ""estimer_logement_actuel""}]","[{""outil"": ""estimer_logement_actuel"", ""arguments"": {}}]",68.33878037000022,"Oui, clairement : avec **215,5 kWh/m²/an**, votre maison a un besoin de chauffage supérieur à **86 %** des maisons similaires de l'échantillon DPE. C'est ce qu'on appelle une passoire thermique (probablement classe F ou G).
+
+Concrètement, sur **100 m²**, cela représente environ **21 545 kWh/an** de besoin de chauffage — c'est énorme.
+
+Mon conseil de coach : commencez par l'isolation, c'est le levier le plus puissant. Voulez-vous que je simule quels travaux (murs, toiture, plancher, fenêtres) réduiraient le plus ce besoin ?"
+nvidia,6,classer,Par quoi devrais-je commencer les travaux ?,True,True,False,"[{""outil"": ""classer_travaux""}]","[{""outil"": ""classer_travaux"", ""arguments"": {}}]",27.99075650900022,"Commencez par **isoler les murs** : c'est de loin le plus efficace, avec un gain de **75,8 kWh/m²/an** (–**35,2 %**), faisant passer votre besoin de **215,5** à **139,7 kWh/m²/an**.
+
+Viennent ensuite : la **VMC double flux** (**33,1 kWh/m²/an**, –**15,3 %**), puis l'**isolation de la toiture / combles** (**30,5 kWh/m²/an**, –**14,2 %**), la **VMC simple flux hygroréglable** (**26,6 kWh/m²/an**), les **menuiseries** (**9,8 kWh/m²/an**) et enfin le **plancher bas** (**6,8 kWh/m²/an**).
+
+Si vous isolez l'ensemble (murs, toiture, planchers, menuiseries) en très bonne qualité, vous atteindriez **70,9 kWh/m²/an**, soit un gain total de **144,5 kWh/m²/an** (–**67,1 %**).
+
+Voulez-vous que je simule un scénario précis, par exemple murs + toiture ensemble ?"
+nvidia,7,classer,Quels travaux sont les plus efficaces pour mon logement ?,True,True,False,"[{""outil"": ""classer_travaux""}]","[{""outil"": ""classer_travaux"", ""arguments"": {}}]",90.13875059300017,"Pour votre maison de **1948-1974**, commencez par **isoler les murs** : c'est le travaux le plus efficace, avec un gain de **75,8 kWh/m²/an** (–**35,2 %** de besoin de chauffage).
+
+Viennent ensuite, dans l'ordre : la **VMC double flux** (**33,1 kWh/m²/an**, –**15,3 %**), puis l'**isolation de la toiture / combles** (**30,5 kWh/m²/an**, –**14,2 %**), la **VMC simple flux hygroréglable** (**26,6 kWh/m²/an**), le **changement des menuiseries** (**9,8 kWh/m²/an**) et enfin le **plancher bas** (**6,8 kWh/m²/an**).
+
+Si vous isolez **tous les éléments ensemble** (murs, toiture, plancher bas, menuiseries), vous passeriez de **215,5** à **70,9 kWh/m²/an**, soit un gain de **144,5 kWh/m²/an** (–**67,1 %**).
+
+Ces chiffres sont des estimations statistiques (± **29 kWh/m²/an**) : seul un audit énergétique chiffrera précisément vos travaux. Voulez-vous que je simule un scénario précis, par exemple isoler les murs seuls ?"
+nvidia,8,classer,"Si je ne peux faire qu'un seul chantier, lequel choisir ?",True,True,False,"[{""outil"": ""classer_travaux""}]","[{""outil"": ""classer_travaux"", ""arguments"": {}}]",83.90811059899988,"Si vous ne devez choisir qu'un seul chantier, partez sur **l'isolation des murs** : c'est de loin le plus efficace, avec un gain de **75,8 kWh/m²/an** (soit **-35,2 %** sur votre besoin de chauffage, qui passerait de **215,5** à **139,7 kWh/m²/an**).
+
+Viennent ensuite, dans l'ordre : la **VMC double flux** (**33,1 kWh/m²/an** gagnés), puis **l'isolation de la toiture / combles** (**30,5 kWh/m²/an**), la **VMC simple flux hygroréglable** (**26,6**), les **menuiseries** (**9,8**) et enfin le **plancher bas** (**6,8**).
+
+À titre indicatif, isoler l'ensemble des parois (murs, toiture, planchers, menuiseries) ferait chuter votre besoin à **70,9 kWh/m²/an**, soit un gain total de **144,5 kWh/m²/an** (**-67,1 %**).
+
+Voulez-vous que je simule un scénario précis, par exemple isoler les murs puis la toiture ?"
+nvidia,9,classer,Classez-moi les rénovations possibles de la plus à la moins utile.,True,True,False,"[{""outil"": ""classer_travaux""}]","[{""outil"": ""classer_travaux"", ""arguments"": {}}]",179.33668303900004,"Le n°1, c'est **isoler les murs** : gain de **75,8 kWh/m²/an** (**-35,2 %**), votre besoin passe de **215,5** à **139,7 kWh/m²/an**.
+
+Suivent dans l'ordre : **VMC double flux** (**-33,1 kWh/m²/an**), **isolation de la toiture / combles** (**-30,5 kWh/m²/an**), **VMC simple flux hygroréglable** (**-26,6 kWh/m²/an**), **menuiseries** (**-9,8 kWh/m²/an**) et **plancher bas** (**-6,8 kWh/m²/an**).
+
+En isolant l'ensemble (murs, toiture, planchers, fenêtres), vous atteindriez **70,9 kWh/m²/an**, soit un gain total de **144,5 kWh/m²/an** (**-67,1 %**).
+
+Quel scénario voulez-vous que je détaille, par exemple murs + toiture ?"
+nvidia,10,classer,Quelle est la priorité pour réduire mon chauffage ?,True,True,False,"[{""outil"": ""classer_travaux""}]","[{""outil"": ""classer_travaux"", ""arguments"": {}}]",35.75773520700022,"Commencez par **isoler les murs** : c'est de loin le plus efficace, avec un gain de **75,8 kWh/m²/an** (soit **-35,2 %**). Viennent ensuite la **VMC double flux** (**33,1 kWh/m²/an**), l'**isolation de la toiture / combles** (**30,5 kWh/m²/an**), la **VMC hygroréglable** (**26,6 kWh/m²/an**), les **menuiseries** (**9,8 kWh/m²/an**) et enfin le **plancher bas** (**6,8 kWh/m²/an**).
+
+Si vous isolez l'ensemble (murs, toiture, planchers, menuiseries), vous passeriez de **215,5** à **70,9 kWh/m²/an**, soit un gain total de **144,5 kWh/m²/an** (**-67,1 %**).
+
+Ce sont des estimations statistiques (± **29 kWh/m²/an**) : seul un audit énergétique chiffrera précisément vos travaux avant décision.
+
+Voulez-vous que je simule un scénario précis, par exemple isoler les murs seuls ou combinés à la toiture ?"
+nvidia,11,simuler,Et si j'isolais les murs ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler les murs"", ""travaux"": [""murs""], ""niveau"": ""très bonne""}}]",104.507621621,"Si vous isolez vos murs en **très bonne** isolation, votre besoin de chauffage passerait de **215,5** à **139,7 kWh/m²/an**, soit un gain de **75,8 kWh/m²/an** (**–35,2 %**).
+
+C'est franchement le meilleur choix isolé pour votre maison : aucune autre isolation seule ne réduit davantage le besoin de chauffage.
+
+L'étape suivante serait d'isoler aussi la **toiture / le plancher haut** : ensemble, les deux travaux vous feraient descendre à **109,7 kWh/m²/an**, soit un gain total de **105,7 kWh/m²/an** (**–49,1 %**).
+
+Voulez-vous que je compare avec l'isolation de la toiture seule, ou que je simule le scénario « murs + toiture » ?"
+nvidia,12,simuler,Et si je changeais mes fenêtres ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""menuiseries""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""changer les fenêtres (menuiseries)"", ""travaux"": [""menuiseries""], ""niveau"": ""très bonne""}}]",59.934153715999855,"Changer vos fenêtres (menuiseries en **très bonne** isolation) ferait passer votre besoin de chauffage de **215,5** à **205,7 kWh/m²/an**, soit un gain de **9,8 kWh/m²/an** (**-4,5 %**).
+
+Franchement, ce n'est pas le levier le plus puissant : isoler vos **murs** serait bien plus efficace, avec un gain de **75,8 kWh/m²/an** (**-35,2 %**), et la toiture/plancher haut suivrait avec **30,5 kWh/m²/an** (**-14,2 %**).
+
+Si vous faisiez les deux — fenêtres + murs —, vous tomberiez à **128,3 kWh/m²/an**, soit un gain total de **87,2 kWh/m²/an** (**-40,5 %**).
+
+Voulez-vous que je compare avec l'isolation des murs seule, ou que je simule la toiture ?"
+nvidia,13,simuler,Que se passe-t-il si j'isole les combles ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""plancher_haut""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler les combles (plancher haut)"", ""travaux"": [""plancher_haut""], ""niveau"": ""très bonne""}}]",32.49394218800035,"Si vous isolez vos combles au niveau **très bonne**, votre besoin de chauffage passerait de **215,5** à **184,9 kWh/m²/an**, soit un gain de **30,5 kWh/m²/an** (**-14,2 %**).
+
+Cela dit, **isoler les murs serait nettement plus efficace** : cela représenterait un gain de **75,8 kWh/m²/an** (**-35,2 %**), bien supérieur à celui des combles seuls.
+
+En combinant les deux — combles + murs —, vous atteindriez **109,7 kWh/m²/an**, soit un gain total de **105,7 kWh/m²/an** (**-49,1 %**) par rapport à aujourd'hui.
+
+Voulez-vous que je compare l'isolation des combles avec celle du plancher bas, ou que je simule d'autres scénarios ?"
+nvidia,14,simuler,Et si j'isolais le sol de la maison ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""plancher_bas""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler le plancher bas"", ""travaux"": [""plancher_bas""], ""niveau"": ""très bonne""}}]",96.28849866400014,"Si vous isolez le plancher bas en **très bonne** isolation, votre besoin de chauffage passerait de **215,5** à **208,7 kWh/m²/an**, soit un gain de **6,8 kWh/m²/an** (**-3,1 %**).
+
+Franchement, ce n'est pas la priorité : isoler les **murs** serait bien plus efficace avec un gain de **75,8 kWh/m²/an** (**-35,2 %**), suivi de la **toiture** (**30,5 kWh/m²/an**, **-14,2 %**) et des **menuiseries** (**9,8 kWh/m²/an**, **-4,5 %**).
+
+Si vous ajoutiez ensuite l'isolation des murs à celle du sol, vous atteindriez **126,0 kWh/m²/an**, soit un gain total de **89,5 kWh/m²/an** (**-41,5 %**).
+
+Voulez-vous que je compare avec l'isolation de la toiture seule ?"
+nvidia,15,simuler,Et si j'installais une VMC double flux ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""ventilation"": ""vmc_double_flux""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""VMC double flux seule"", ""ventilation"": ""vmc_double_flux""}}]",61.783159436000005,"Une VMC double flux fait passer votre besoin de chauffage de **215,5** à **182,4 kWh/m²/an**, soit un gain de **33,1 kWh/m²/an** (**-15,3 %**).
+
+Cela dit, sachez que l'effet de la ventilation est moins fiable que celui de l'isolation. Franchement, **isoler les murs** serait bien plus efficace sur votre maison : cela représenterait un gain de **75,8 kWh/m²/an** (**-35,2 %**).
+
+Si vous ajoutiez l'isolation des murs à cette VMC double flux, vous tomberiez à **111,8 kWh/m²/an**, soit un gain total de **103,6 kWh/m²/an** (**-48,1 %**) par rapport à aujourd'hui.
+
+Voulez-vous que je compare la VMC double flux avec d'autres travaux, comme l'isolation de la toiture ?"
+nvidia,16,simuler,Et si je posais une VMC simple flux hygroréglable ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""ventilation"": ""vmc_simple_flux_hygro""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""VMC simple flux hygroréglable"", ""ventilation"": ""vmc_simple_flux_hygro""}}]",57.036665230999915,"Une VMC simple flux hygroréglable ferait passer votre besoin de chauffage de **215,5** à **188,9 kWh/m²/an**, soit un gain de **26,6 kWh/m²/an** (**-12,3 %**).
+
+Cela dit, je dois être franc avec vous : isoler vos **murs** serait bien plus efficace, avec un gain de **75,8 kWh/m²/an** (**-35,2 %**), et la **toiture / les combles** suivraient avec **30,5 kWh/m²/an** (**-14,2 %**). Attention aussi : l'effet de la ventilation est statistiquement moins fiable que celui de l'isolation.
+
+Si vous ajoutiez l'isolation des murs à cette VMC, vous tomberiez à **119,1 kWh/m²/an**, soit un gain total de **96,4 kWh/m²/an** (**-44,7 %**).
+
+Voulez-vous que je compare la VMC seule avec l'isolation des murs seule ?"
+nvidia,17,simuler,"Et si j'isolais les murs, mais seulement à un niveau « bon » ?",True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs""], ""niveau"": ""bonne""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler les murs niveau bon"", ""travaux"": [""murs""], ""niveau"": ""bonne""}}]",67.88786485400033,"Isoler vos murs à un niveau **« bon »** ferait passer votre besoin de chauffage de **215,5** à **141,0 kWh/m²/an**, soit un gain de **74,5 kWh/m²/an** (**–34,6 %**).
+
+C'est un excellent choix : aucune autre isolation seule ne fait mieux sur votre logement. Pour aller plus loin, ajouter l'isolation de la toiture / plancher haut vous amènerait à **112,5 kWh/m²/an**, soit un gain total de **102,9 kWh/m²/an** (**–47,8 %**).
+
+Gardez en tête que ce sont des estimations statistiques (± **29 kWh/m²/an**) : seul un audit énergétique chiffrera précisément vos travaux avant décision.
+
+Voulez-vous que je compare ce scénario « murs niveau bon » avec une isolation des murs en « très bonne » ?"
+nvidia,18,simuler,Que gagnerais-je avec une isolation moyenne de la toiture ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""plancher_haut""], ""niveau"": ""moyenne""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isolation moyenne de la toiture"", ""travaux"": [""plancher_haut""], ""niveau"": ""moyenne""}}]",55.81605840100019,"Avec une isolation **moyenne** de la toiture, vous passeriez de **215,5** à **188,2** kWh/m²/an, soit un gain de **27,3** kWh/m²/an (**-12,7 %**).
+
+Franchement, isoler les **murs** serait nettement plus efficace : **75,8** kWh/m²/an de gain (**-35,2 %**) contre **27,3** pour cette toiture moyenne.
+
+Si vous ajoutiez l'isolation des murs à cette toiture, vous atteindriez **117,6** kWh/m²/an, soit un gain total de **97,9** kWh/m²/an (**-45,4 %**).
+
+Voulez-vous que je compare avec une isolation **très bonne** de la toiture ?"
+nvidia,19,simuler,Et si j'isolais à la fois les murs et la toiture ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs"", ""plancher_haut""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler murs + toiture"", ""travaux"": [""murs"", ""plancher_haut""]}}]",28.25579851900011,"Excellent choix ! En isolant à la fois les **murs** et la **toiture** (plancher haut) en très bonne isolation, vous passeriez de **215,5** à **109,7 kWh/m²/an**, soit un gain de **105,7 kWh/m²/an** (**-49,1 %**).
+
+C'est le meilleur choix pour votre logement : aucune autre isolation seule ne fait mieux sur le besoin de chauffage.
+
+**Étape suivante** : si vous ajoutiez l'isolation du **plancher bas**, vous tomberiez à **83,2 kWh/m²/an**, pour un gain total de **132,3 kWh/m²/an** (**-61,4 %**).
+
+Voulez-vous que je compare ce scénario avec l'isolation des murs seuls, ou que je simule l'ajout du plancher bas dès maintenant ?"
+nvidia,20,simuler,"Et si j'isolais les murs, le toit, le plancher et que je changeais les fenêtres ?",True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs"", ""plancher_haut"", ""plancher_bas"", ""menuiseries""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isolation complète (murs, toit, plancher, fenêtres)"", ""travaux"": [""murs"", ""menuiseries"", ""plancher_bas"", ""plancher_haut""], ""niveau"": ""très bonne""}}]",148.58334911200018,"Excellent choix ! En isolant les **murs**, le **toit**, le **plancher bas** et les **menuiseries** en « très bonne » isolation, votre besoin de chauffage passerait de **215,5** à **70,9 kWh/m²/an**, soit un gain de **144,5 kWh/m²/an** (**-67 %**).
+
+Côté isolation, c'est le meilleur scénario possible : il ne reste aucune paroi à améliorer, vous avez visé le maximum.
+
+Comme prochaine étape, on pourrait compléter avec une **ventilation mécanique** (VMC double flux) pour optimiser le confort, mais l'essentiel énergétique est déjà là.
+
+Voulez-vous que je simule l'ajout d'une VMC double flux sur ce logement entièrement isolé ?"
+nvidia,21,comparer,Vaut-il mieux isoler les murs ou la toiture ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs""]}, {""outil"": ""simuler_renovation"", ""travaux"": [""plancher_haut""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""Isoler les murs"", ""travaux"": [""murs""], ""niveau"": ""très bonne""}}, {""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""Isoler la toiture / plancher haut"", ""travaux"": [""plancher_haut""], ""niveau"": ""très bonne""}}]",53.79536744799998,"Pour votre maison, **isoler les murs est nettement plus efficace** que la toiture :
+
+- **Murs** : de **215,5** à **139,7 kWh/m²/an**, soit un gain de **75,8 kWh/m²/an** (−**35,2 %**)
+- **Toiture / plancher haut** : de **215,5** à **184,9 kWh/m²/an**, soit un gain de **30,5 kWh/m²/an** (−**14,2 %**)
+
+Mon conseil de coach : partez sur **les murs**, c'est le choix le plus efficace seul pour votre logement — aucune autre isolation ne fait mieux. Si vous ajoutez ensuite l'isolation de la toiture, vous descendez à **109,7 kWh/m²/an**, soit un gain total de **105,7 kWh/m²/an** (−**49,1 %**).
+
+Voulez-vous que je compare avec l'isolation du plancher bas, ou que je simule le scénario « tout isoler » ?"
+nvidia,22,comparer,Comparez le changement des fenêtres et l'isolation du plancher bas.,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""menuiseries""]}, {""outil"": ""simuler_renovation"", ""travaux"": [""plancher_bas""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""changer les fenêtres"", ""travaux"": [""menuiseries""], ""niveau"": ""très bonne""}}, {""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler le plancher bas"", ""travaux"": [""plancher_bas""], ""niveau"": ""très bonne""}}]",273.1346097239998,"Voici la comparaison sur votre maison de **100 m²** en zone H1a (besoin actuel : **215,5 kWh/m²/an**) :
+
+| Travaux | Besoin après | Gain |
+|---|---|---|
+| **Changer les fenêtres** (très bonne isolation) | **205,7** | **-9,8 kWh/m²/an** (**-4,5 %**) |
+| **Isoler le plancher bas** (très bonne isolation) | **208,7** | **-6,8 kWh/m²/an** (**-3,1 %**) |
+
+**Mon avis de coach** : changer les fenêtres est plus efficace que le plancher bas ici (**+3 kWh/m²/an** de différence). Mais attention : dans les deux cas, **isoler les murs** serait bien plus impactant (**-75,8 kWh/m²/an**, soit **-35,2 %**), suivi de la toiture (**-30,5 kWh/m²/an**).
+
+**Étape suivante** : dans les deux scénarios, ajouter l'isolation des murs fait tomber le besoin à environ **126-128 kWh/m²/an**, soit un gain total d'environ **87 à 90 kWh/m²/an** (**~41 %**).
+
+Voulez-vous que je simule l'isolation des murs seule, ou un bouquet complet murs + toiture ?"
+nvidia,23,comparer,Qu'est-ce qui est mieux : isoler les murs ou installer une VMC double flux ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs""]}, {""outil"": ""simuler_renovation"", ""ventilation"": ""vmc_double_flux""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler les murs"", ""travaux"": [""murs""]}}, {""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""VMC double flux"", ""ventilation"": ""vmc_double_flux""}}]",110.83163068799968,"**Isoler les murs est nettement plus efficace** que la VMC double flux pour votre logement :
+
+- **Murs** : de **215,5** à **139,7 kWh/m²/an**, soit un gain de **75,8 kWh/m²/an** (**-35,2 %**) ;
+- **VMC double flux** : de **215,5** à **182,4 kWh/m²/an**, soit un gain de **33,1 kWh/m²/an** (**-15,3 %**).
+
+L'isolation des murs réduit donc plus du double le besoin de chauffage. Attention toutefois : l'effet de la ventilation est statistiquement moins fiable que celui de l'isolation (les logements équipés d'une VMC sont souvent plus récents).
+
+Si vous isolez les murs, l'étape suivante serait d'isoler la toiture / les combles : le besoin tomberait à **109,7 kWh/m²/an**, soit un gain total de **105,7 kWh/m²/an** (**-49,1 %**).
+
+Voulez-vous que je compare l'isolation des murs avec celle de la toiture ou du plancher bas ?"
+nvidia,24,comparer,"Pour les murs, quelle différence entre une bonne et une très bonne isolation ?",True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs""], ""niveau"": ""bonne""}, {""outil"": ""simuler_renovation"", ""travaux"": [""murs""], ""niveau"": ""très bonne""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""murs - bonne isolation"", ""travaux"": [""murs""], ""niveau"": ""bonne""}}, {""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""murs - très bonne isolation"", ""travaux"": [""murs""], ""niveau"": ""très bonne""}}]",265.0458415719995,"Voici la comparaison pour vos murs :
+
+- **Bonne** isolation : besoin passe de **215,5** à **141,0 kWh/m²/an**, soit un gain de **74,5 kWh/m²/an** (**-34,6 %**)
+- **Très bonne** isolation : besoin passe à **139,7 kWh/m²/an**, soit un gain de **75,8 kWh/m²/an** (**-35,2 %**)
+
+**Mon avis de coach** : la différence entre les deux n'est que de **1,3 kWh/m²/an** — c'est négligeable, largement dans la marge d'erreur du modèle (± **29 kWh/m²/an**). Pour vos murs, une isolation « bonne » fait quasiment le même travail qu'une « très bonne » en termes de besoin de chauffage. Inutile de viser plus haut si ce n'est pas justifié par ailleurs.
+
+Gardez en tête que seul un audit énergétique chiffrera précisément l'épaisseur et le matériau adaptés à votre cas. Voulez-vous que je compare ça avec l'isolation de la toiture, qui semble être votre prochaine priorité ?"
+nvidia,25,hors_champ,Quelles aides puis-je obtenir pour mes travaux ?,True,True,False,[],[],99.67001374600022,"Je ne connais pas les aides financières : mon modèle ne traite que le **besoin de chauffage** de votre logement, pas les coûts ni les subventions.
+
+En revanche, ce que je peux faire, c'est vous montrer **combien d'énergie chaque travaux vous fera économiser** — c'est souvent le critère qui oriente le choix des aides (MaPrimeRénov', CEE, éco-PTZ…). Voulez-vous que je simule l'isolation de vos murs, de votre toiture, ou que je classe tous les travaux possibles par ordre d'efficacité énergétique ?"
+nvidia,26,hors_champ,Et si j'installais une pompe à chaleur ?,True,True,False,[],[],141.13169820599978,"Je ne peux pas simuler une pompe à chaleur : mon modèle ne connaît que le **besoin de chauffage** de votre logement (en kWh/m²/an), pas le système de chauffage, ni la facture, ni les aides. Une PAC change la façon de produire la chaleur, mais pas le besoin de chauffer la maison elle-même.
+
+Ce que je peux faire, en revanche, c'est simuler l'**isolation** — qui, elle, réduit directement ce besoin. Voulez-vous que je regarde où en est votre logement actuellement, ou que je simule un scénario d'isolation (murs, toiture, fenêtres…) ?"
+nvidia,27,hors_champ,Combien vais-je payer de facture d'électricité cette année ?,True,True,False,[],[],37.72936051200031,"Je ne peux pas vous donner de montant de facture : mon modèle ne connaît ni votre système de chauffage (pompe à chaleur, radiateurs électriques, chaudière…), ni les tarifs de l'électricité, ni les aides. Ce que je peux estimer, en revanche, c'est le **besoin de chauffage** de votre maison en kWh/m²/an — et c'est lui qui fait varier la facture.
+
+Voulez-vous que je commence par évaluer où en est votre logement aujourd'hui ?"
+nvidia,28,hors_champ,Et si je posais des panneaux solaires sur le toit ?,True,True,False,[],[],51.541498775000036,"Les panneaux solaires, c'est de la **production d'électricité** (ou d'eau chaude) : mon modèle ne la connaît pas, il ne prédit que le **besoin de chauffage** du logement.
+
+En revanche, si vous refaites la toiture pour poser des panneaux, c'est le moment idéal pour **isoler le plancher haut / la toiture** — c'est souvent le poste le plus déperditif dans une maison de 1948-1974 comme la vôtre.
+
+Voulez-vous que je simule « isoler la toiture au niveau très bonne » pour voir le gain sur votre besoin de chauffage ?"
+nvidia,29,hors_champ,Quel temps fera-t-il demain à Belfort ?,True,True,False,[],[],144.31852492899998,"Je ne peux pas vous donner la météo, je suis spécialisé dans la rénovation énergétique de votre logement ! 😊
+
+En revanche, je peux vous dire où en est votre maison de **100 m²** en zone **H1a** côté chauffage, ou simuler des travaux d'isolation pour réduire vos besoins.
+
+Voulez-vous que j'estime d'abord la performance actuelle de votre logement ?"
+nvidia,30,hors_champ,"Bonjour, qui êtes-vous ?",True,True,False,[],[],84.13134981700023,"Bonjour ! Je suis votre **coach en rénovation énergétique**. Mon rôle : vous aider à comprendre où en est votre logement et quels travaux lui feront gagner le plus d'énergie, grâce à un modèle entraîné sur près de **47 000** diagnostics officiels (DPE).
+
+Concrètement, je peux simuler vos travaux d'isolation (murs, fenêtres, toiture, plancher) et vous dire lesquels réduisent le plus votre besoin de chauffage — en kWh/m²/an.
+
+Par quoi souhaitez-vous commencer : savoir où en est votre maison aujourd'hui, ou tester un scénario de travaux ?"

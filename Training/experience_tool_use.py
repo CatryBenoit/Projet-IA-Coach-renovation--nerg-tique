@@ -16,7 +16,7 @@ On compare plusieurs LLM (par défaut ceux dont la clé est présente dans .env)
 « deux LLM » de l'énoncé.
 
 Usage : uv run python Training/experience_tool_use.py                 (tous les fournisseurs disponibles)
-        uv run python Training/experience_tool_use.py mistral ollama  (fournisseurs choisis)
+        uv run python Training/experience_tool_use.py nvidia ollama  (fournisseurs choisis)
 """
 import json
 import sys
@@ -137,7 +137,7 @@ if __name__ == "__main__":
         sys.exit("\nAucune question n'a pu être posée : vérifier la clé et l'abonnement (.env) ou qu'Ollama tourne. "
                  "Résultats précédents conservés.")
     OUT.mkdir(exist_ok=True)
-    # un fichier par fournisseur : lancer Mistral puis Ollama n'écrase pas les résultats du premier
+    # un fichier par fournisseur : lancer NVIDIA puis Ollama n'écrase pas les résultats du premier
     suffixe = "_" + "_".join(choisis)
     df.to_csv(OUT / f"experience_tool_use{suffixe}_detail.csv", index=False)
     resume = resumer(df)

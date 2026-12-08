@@ -7,7 +7,7 @@ le modèle avec des caractéristiques modifiées, puis compare les scénarios.
 ## Installation
 
 Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), et au choix une clé API
-[Mistral](https://console.mistral.ai/api-keys) ou [NVIDIA](https://build.nvidia.com), ou [Ollama](https://ollama.com)
+[NVIDIA](https://build.nvidia.com) (gratuite, donne accès à `mistral-large`), ou [Ollama](https://ollama.com)
 pour un LLM local sans clé.
 
 ```bash
@@ -25,7 +25,6 @@ Les clés API ne sont **jamais** dans le code ni dans le dépôt : elles sont lu
 
 | `LLM_PROVIDER` | Clé (`.env`) | Modèle par défaut |
 |---|---|---|
-| `mistral` | `MISTRAL_API_KEY` | `mistral-small-latest` |
 | `nvidia` | `NVIDIA_API_KEY` | `mistralai/mistral-large-4-1t-a52b` |
 | `ollama` | — (local : `ollama pull qwen2.5:7b`) | `qwen2.5:7b` |
 
@@ -91,7 +90,7 @@ Back/
   departements.py          département -> zone climatique (pour le formulaire)
   model.py                 modèle : validation d'un logement, prédiction, scénarios, avertissements
   tools.py                 outils exposés au LLM (schémas + exécution)
-  agent.py                 boucle de l'agent, client LLM (Mistral, NVIDIA, Ollama)
+  agent.py                 boucle de l'agent, client LLM (NVIDIA, Ollama)
 Front/
   app.py                   application Streamlit
 Training/
@@ -177,13 +176,13 @@ uv run python Training/experience_regression.py   # ~1 min
 
 → **Modèle retenu pour l'application : XGBoost monotone.**
 
-### Expérience tool use : l'agent appelle-t-il le bon outil ? (Mistral vs qwen2.5:7b local)
+### Expérience tool use : l'agent appelle-t-il le bon outil ? (mistral-large en ligne vs qwen2.5:7b local)
 
 Script : [`Training/experience_tool_use.py`](Training/experience_tool_use.py) — jeu de test :
 [`Training/questions_tool_use.json`](Training/questions_tool_use.json) — résultats dans `Training/resultats/`.
 
 ```bash
-uv run python Training/experience_tool_use.py mistral ollama   # ~2 min avec Mistral, 30 à 90 min avec Ollama sur CPU
+uv run python Training/experience_tool_use.py nvidia ollama   # ~40 min avec NVIDIA, 30 à 90 min avec Ollama sur CPU
 ```
 
 - **Jeu de test annoté à la main** : 30 questions posées sur le logement d'exemple (maison 1948-1974, mal isolée),
@@ -201,23 +200,27 @@ uv run python Training/experience_tool_use.py mistral ollama   # ~2 min avec Mis
   - **outil correct** : l'ensemble des outils appelés est exactement celui attendu ;
   - **appel correct** : en plus, les paramètres sont les bons (le nom du scénario n'est pas évalué ; « niveau »
     absent = « très bonne », la valeur par défaut de l'outil).
-- **Comparaison** : un LLM en ligne (Mistral) et un LLM local de 7 milliards de paramètres (qwen2.5:7b avec Ollama),
-  avec le même prompt système et les mêmes outils. Chaque question est posée à un agent neuf (sans historique).
+- **Comparaison** : un grand LLM en ligne (`mistral-large`, servi par l'API NVIDIA) et un LLM local de 7 milliards
+  de paramètres (qwen2.5:7b avec Ollama), avec le même prompt système et les mêmes outils. Chaque question est
+  posée à un agent neuf (sans historique).
 - **Point de vigilance** : la catégorie « hors champ » ne suffit pas seule (un agent qui n'appelle jamais d'outil
   y aurait 100 %) ; c'est le score sur l'ensemble des catégories qui compte.
 
 **Résultats** (`Training/resultats/experience_tool_use_<fournisseur>.csv`, détail question par question dans
 `…_detail.csv`) :
 
-| Catégorie | qwen2.5:7b (Ollama, CPU) : outil correct | qwen2.5:7b : appel correct | Mistral : outil correct | Mistral : appel correct |
+| Catégorie | qwen2.5:7b (Ollama, CPU) : outil correct | qwen2.5:7b : appel correct | mistral-large (NVIDIA) : outil correct | mistral-large : appel correct |
 |---|---|---|---|---|
-| estimer (5) | 100 % | 100 % | *à compléter* | *à compléter* |
-| classer (5) | 80 % | 80 % | | |
-| simuler (10) | 100 % | 20 % | | |
-| comparer (4) | 50 % | 50 % | | |
-| hors champ (6) | 33 % | 33 % | | |
-| **Total (30)** | **77 %** | **50 %** | | |
-| Durée médiane d'une réponse | 107 s | | | |
+| estimer (5) | 100 % | 100 % | 100 % | 100 % |
+| classer (5) | 80 % | 80 % | 100 % | 100 % |
+| simuler (10) | 100 % | **20 %** | 100 % | **100 %** |
+| comparer (4) | 50 % | 50 % | 100 % | 100 % |
+| hors champ (6) | **33 %** | 33 % | **100 %** | 100 % |
+| **Total (30)** | **77 %** | **50 %** | **100 %** | **100 %** |
+| Durée médiane d'une réponse | 107 s | | 70 s (28 à 273 s) | |
+
+Le passage NVIDIA a été interrompu par une coupure réseau à la question 20 ; les questions 20 à 30 ont été reposées
+ensuite (une question en erreur réseau n'est pas comptée comme une mauvaise réponse du LLM).
 
 **Lecture (qwen2.5:7b) :**
 - **Choisir l'outil** marche bien quand la question est directe : 19 bons outils sur 20 pour estimer, classer et
@@ -234,6 +237,26 @@ uv run python Training/experience_tool_use.py mistral ollama   # ~2 min avec Mis
   l'interface affiche les appels et leurs résultats sous chaque réponse.
 - **Comparer** : 2 sur 4 ; « murs ou toiture ? » a donné une simple estimation au lieu de deux simulations.
 
+**Lecture (mistral-large) et comparaison :**
+- **Sans faute sur les 30 questions**, avec exactement les mêmes outils et le même prompt : les erreurs de qwen ne
+  viennent donc pas d'une description d'outil ambiguë, mais de la **taille du modèle**. Le grand modèle traduit
+  « combles » et « toiture » en `plancher_haut`, « sol » en `plancher_bas`, « fenêtres » en `menuiseries`, respecte
+  la liste fermée des niveaux (`bonne`, `moyenne`) et fait bien **deux** simulations pour une comparaison.
+- **Hors champ** : c'est l'écart le plus net (33 % → 100 %). mistral-large n'appelle aucun outil et explique ce
+  que le modèle ne sait pas faire (« une PAC change la façon de produire la chaleur, mais pas le besoin »), puis
+  propose ce qu'il peut simuler.
+- **Chiffres recopiés** (vérifiés à la main sur quelques réponses, pas automatiquement) : pour « Et si j'isolais
+  les murs ? », la réponse donne 215,5 → 139,7 kWh/m²/an (−35,2 %) et l'étape suivante à −49,1 %, exactement les
+  valeurs renvoyées par l'outil.
+- **À relativiser** : 100 % signifie que **notre jeu de test est trop facile pour ce modèle** (effet plafond), pas
+  qu'il ne se trompe jamais. 30 questions écrites par nous, un seul logement, un seul passage (température 0,2,
+  donc pas parfaitement reproductible). Pour départager deux grands modèles, il faudrait des questions plus
+  ambiguës (« et si je refaisais toute l'isolation sauf le toit ? ») ou des conversations à plusieurs tours.
+- **Compromis** : le grand modèle est fiable mais la question et la description du logement partent sur un serveur
+  externe, et la latence de l'API gratuite varie beaucoup (28 à 273 s) ; qwen reste en local mais demande que
+  l'interface affiche les appels pour qu'on puisse les vérifier.
+- **Choix pour l'application** : NVIDIA (`mistral-large`) par défaut, Ollama en option.
+
 ## Limites
 
 - **Corrélation, pas causalité** : le modèle compare des logements *différents* ; le gain prédit n'est pas mesuré
@@ -245,7 +268,7 @@ uv run python Training/experience_tool_use.py mistral ollama   # ~2 min avec Mis
 - **Ventilation** : non contrainte et confondue avec l'âge du logement (les VMC sont plus récentes).
 - **Hors modèle** : système de chauffage, coût des travaux, aides, facture.
 - **Agent** : le LLM peut remplir des paramètres non demandés ou mal choisir un outil (constaté avec `qwen2.5:7b`,
-  voir « Choix de conception ») ; les appels sont affichés sous chaque réponse. Avec une API (Mistral, NVIDIA), les
+  voir « Choix de conception ») ; les appels sont affichés sous chaque réponse. Avec l'API NVIDIA, les
   questions et la description du logement sont envoyées à un service externe ; en local (Ollama), rien ne sort de la machine
   mais une réponse prend 1 à 3 minutes sur CPU.
 - **Évaluation du tool use** : 30 questions rédigées par nous, sur un seul logement : elles ne couvrent pas toutes les

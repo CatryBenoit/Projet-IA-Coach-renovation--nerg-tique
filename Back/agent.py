@@ -28,11 +28,10 @@ class Fournisseur:
 
 
 FOURNISSEURS = {f.nom.lower(): f for f in [
-    Fournisseur("Mistral", "https://api.mistral.ai/v1", "MISTRAL_API_KEY", "mistral-small-latest"),
     Fournisseur("NVIDIA", "https://integrate.api.nvidia.com/v1", "NVIDIA_API_KEY", "mistralai/mistral-large-4-1t-a52b"),
     Fournisseur("Ollama", os.getenv("OLLAMA_HOST", "http://localhost:11434") + "/v1", None, "qwen2.5:7b"),
 ]}
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "mistral").lower()
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "nvidia").lower()
 MAX_ETAPES = 6  # tours d'appels d'outils avant d'abandonner (évite les boucles infinies)
 TEMPERATURE = 0.2
 DELAI = 300  # secondes : un LLM local sur CPU peut mettre plusieurs minutes

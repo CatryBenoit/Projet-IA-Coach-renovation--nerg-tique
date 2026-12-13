@@ -7,9 +7,6 @@ __pycache__/
 # Secrets
 .env
 
-# Données DPE téléchargées (régénérables via Training/notebooks/donnees.ipynb)
-Training/data/
-
 # IDE / OS
 .vscode/
 .idea/

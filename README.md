@@ -36,16 +36,17 @@ dans `FOURNISSEURS` ([`Back/agent.py`](Back/agent.py)).
 
 ## Lancement
 
-Le modèle entraîné est fourni dans `models/` : l'application se lance directement, sans télécharger les données ni réentraîner.
+Le modèle entraîné (`models/`) et les données (`Training/data/`) sont fournis : l'application se lance directement, sans
+réentraîner.
 
 ```bash
 uv run streamlit run Front/app.py
 ```
 
-Pour tout refaire depuis le début (facultatif) :
+Pour refaire l'entraînement et les expériences (facultatif) :
 
 ```bash
-uv run jupyter execute --inplace Training/notebooks/donnees.ipynb              # 50 000 DPE via l'API ADEME (~1 min), puis nettoyage
+uv run jupyter execute --inplace Training/notebooks/donnees.ipynb              # nettoyage des 50 000 DPE fournis (RETELECHARGER = True : nouveau tirage via l'API ADEME, ~1 min)
 uv run jupyter execute --inplace Training/notebooks/regression.ipynb           # réglage et comparaison des modèles, puis modèle retenu -> models/ (~1 min)
 uv run jupyter execute --inplace Training/notebooks/experience_tool_use.ipynb  # expérience tool use (30 questions, LLM dont la clé est dans .env)
 ```
@@ -107,7 +108,7 @@ Training/
     experience_tool_use.ipynb   expérience tool use : comparaison de LLM sur les questions annotées
   questions_tool_use.json  30 questions annotées à la main (outil et paramètres attendus)
   resultats/               sorties de l'expérience (CSV, graphique)
-  data/                    CSV DPE (non versionnés, régénérables)
+  data/                    échantillon de DPE : dpe_brut.csv (50 000) et dpe_propre.csv (46 735, nettoyé)
 models/                    modèle entraîné .joblib et ses mesures .json
 ```
 

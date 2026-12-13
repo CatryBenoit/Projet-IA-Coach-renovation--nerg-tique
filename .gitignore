@@ -7,9 +7,6 @@ __pycache__/
 # Secrets
 .env
 
-# Modèles entraînés (régénérables via Training/notebooks/regression.ipynb)
-models/*.joblib
-
 # Données DPE téléchargées (régénérables via Training/notebooks/donnees.ipynb)
 Training/data/
 

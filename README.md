@@ -36,14 +36,18 @@ dans `FOURNISSEURS` ([`Back/agent.py`](Back/agent.py)).
 
 ## Lancement
 
+Le modèle entraîné est fourni dans `models/` : l'application se lance directement, sans télécharger les données ni réentraîner.
+
 ```bash
-# 1. Données et modèle (une seule fois)
+uv run streamlit run Front/app.py
+```
+
+Pour tout refaire depuis le début (facultatif) :
+
+```bash
 uv run jupyter execute --inplace Training/notebooks/donnees.ipynb              # 50 000 DPE via l'API ADEME (~1 min), puis nettoyage
 uv run jupyter execute --inplace Training/notebooks/regression.ipynb           # réglage et comparaison des modèles, puis modèle retenu -> models/ (~1 min)
 uv run jupyter execute --inplace Training/notebooks/experience_tool_use.ipynb  # expérience tool use (30 questions, LLM dont la clé est dans .env)
-
-# 2. Application
-uv run streamlit run Front/app.py
 ```
 
 Les notebooks peuvent aussi s'ouvrir dans VS Code ou Jupyter (noyau `.venv`) et s'exécuter cellule par cellule, dans
@@ -104,7 +108,7 @@ Training/
   questions_tool_use.json  30 questions annotées à la main (outil et paramètres attendus)
   resultats/               sorties de l'expérience (CSV, graphique)
   data/                    CSV DPE (non versionnés, régénérables)
-models/                    modèle .joblib (non versionné) et ses mesures .json
+models/                    modèle entraîné .joblib et ses mesures .json
 ```
 
 ## Données

@@ -1,0 +1,7 @@
+fournisseur,categorie,outil_correct,appel_correct,questions_evaluees,questions_en_erreur,duree_mediane_s
+ollama:mistral-small:latest,TOTAL,96.7,96.7,30,0.0,17.4
+ollama:mistral-small:latest,classer,100.0,100.0,5,,
+ollama:mistral-small:latest,comparer,75.0,75.0,4,,
+ollama:mistral-small:latest,estimer,100.0,100.0,5,,
+ollama:mistral-small:latest,hors_champ,100.0,100.0,6,,
+ollama:mistral-small:latest,simuler,100.0,100.0,10,,

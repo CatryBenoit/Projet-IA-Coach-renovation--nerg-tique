@@ -1,15 +1,19 @@
 {
   "modele": "XGBRegressor monotone (isolation : -1)",
   "params": {
-    "learning_rate": 0.05,
-    "max_depth": 6,
+    "colsample_bytree": 0.7513395116144308,
+    "learning_rate": 0.011667435253419282,
+    "max_depth": 7,
+    "min_child_weight": 3.8571426405379468,
+    "n_estimators": 684,
+    "reg_lambda": 0.3921243855637542,
+    "subsample": 0.6579579488364892,
     "monotone_constraints": {
       "isolation_murs": -1,
       "isolation_menuiseries": -1,
       "isolation_plancher_bas": -1,
       "isolation_plancher_haut": -1
-    },
-    "n_estimators": 600
+    }
   },
   "features": [
     "periode_construction",
@@ -27,46 +31,46 @@
     "ventilation"
   ],
   "target": "besoin_chauffage_kwh_m2",
-  "n_lignes": 46727,
+  "n_lignes": 46735,
   "test_20pct": {
-    "MAE": 28.822237391046354,
-    "RMSE": 40.933414073852994,
-    "R2": 0.6578611187073203
+    "MAE": 28.237916430853307,
+    "RMSE": 40.12831930939209,
+    "R2": 0.6667166910647873
   },
   "experience_regression": {
     "Ridge": {
-      "MAE": 33.16996399722516,
-      "MAE_ecart_type": 0.20172312230125725,
-      "RMSE": 45.232800481062135,
-      "R2": 0.5770888223053143,
+      "MAE": 33.10449735804814,
+      "MAE_ecart_type": 0.3802273971981529,
+      "RMSE": 45.25631914217714,
+      "R2": 0.5761293071362468,
       "pct_incoherents": 0.0,
       "pct_incoherents_ecart_type": 0.0,
       "scenarios_incoherents": 0,
-      "scenarios_testes": 283220,
-      "gain_median_murs_pct": 35.57845080825758
+      "scenarios_testes": 226620,
+      "gain_median_murs_pct": 35.007453737140835
     },
     "XGBoost": {
-      "MAE": 28.44761757579996,
-      "MAE_ecart_type": 0.19640139998809347,
-      "RMSE": 40.84260447143061,
-      "R2": 0.655189468766566,
-      "pct_incoherents": 5.199477034069576,
-      "pct_incoherents_ecart_type": 0.4319726015131364,
-      "scenarios_incoherents": 14725,
-      "scenarios_testes": 283220,
-      "gain_median_murs_pct": 40.78620147705078
+      "MAE": 28.180820830952065,
+      "MAE_ecart_type": 0.411796187520574,
+      "RMSE": 40.55136806940709,
+      "R2": 0.6596429404590529,
+      "pct_incoherents": 2.0937992415876527,
+      "pct_incoherents_ecart_type": 0.1866474590004687,
+      "scenarios_incoherents": 4745,
+      "scenarios_testes": 226620,
+      "gain_median_murs_pct": 40.437110137939456
     },
     "XGBoost monotone": {
-      "MAE": 28.743156665273393,
-      "MAE_ecart_type": 0.21845581503970407,
-      "RMSE": 40.99876158989499,
-      "R2": 0.652555377263125,
+      "MAE": 28.4903433161576,
+      "MAE_ecart_type": 0.4523401317316744,
+      "RMSE": 40.729941433828564,
+      "R2": 0.6566472423293156,
       "pct_incoherents": 0.0,
       "pct_incoherents_ecart_type": 0.0,
       "scenarios_incoherents": 0,
-      "scenarios_testes": 283220,
-      "gain_median_murs_pct": 38.997552490234376
+      "scenarios_testes": 226620,
+      "gain_median_murs_pct": 39.39537582397461
     }
   },
-  "entraine_le": "2026-12-01T11:19:00+00:00"
+  "entraine_le": "2026-12-13T16:16:23+00:00"
 }

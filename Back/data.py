@@ -1,6 +1,6 @@
 """Chargement de l'échantillon DPE nettoyé (ADEME, Licence Ouverte Etalab 2.0) et vocabulaire des variables.
 
-Le CSV est produit par Training/download_dpe.py puis Training/prepare_dpe.py.
+Le CSV est produit par Training/notebooks/donnees.ipynb.
 """
 from pathlib import Path
 
@@ -18,7 +18,7 @@ CATEGORIELLES = ["type_batiment", "zone_climatique", "ventilation"]
 FEATURES = NUMERIQUES + CATEGORIELLES
 TARGET = "besoin_chauffage_kwh_m2"
 
-# --- Signification des codes (CSV encodé par prepare_dpe.py) ------------------------------------------------------
+# --- Signification des codes (CSV encodé par donnees.ipynb) ----------------------------------------------------------
 QUALITE = {0: "insuffisante", 1: "moyenne", 2: "bonne", 3: "très bonne"}
 PERIODES = ["avant 1948", "1948-1974", "1975-1977", "1978-1982", "1983-1988",
             "1989-2000", "2001-2005", "2006-2012", "2013-2021", "après 2021"]

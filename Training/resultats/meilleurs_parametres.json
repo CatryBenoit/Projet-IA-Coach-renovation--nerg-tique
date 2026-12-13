@@ -1,0 +1,23 @@
+{
+  "Ridge": {
+    "alpha": 316.22776601683796
+  },
+  "XGBoost": {
+    "colsample_bytree": 0.6154469128110744,
+    "learning_rate": 0.020586445222604645,
+    "max_depth": 6,
+    "min_child_weight": 1.611904472760919,
+    "n_estimators": 808,
+    "reg_lambda": 11.585767933179794,
+    "subsample": 0.6693458614031088
+  },
+  "XGBoost monotone": {
+    "colsample_bytree": 0.7513395116144308,
+    "learning_rate": 0.011667435253419282,
+    "max_depth": 7,
+    "min_child_weight": 3.8571426405379468,
+    "n_estimators": 684,
+    "reg_lambda": 0.3921243855637542,
+    "subsample": 0.6579579488364892
+  }
+}

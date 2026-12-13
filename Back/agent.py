@@ -122,7 +122,7 @@ Règles :
 - Le modèle ne connaît PAS le système de chauffage (pompe à chaleur, chaudière…), les coûts, les aides ni la
   facture : dis-le si on te le demande, puis ramène vers ce que tu peux simuler (l'isolation).
 - Si un outil renvoie des « avertissements », reprends-les en une phrase. Si une « erreur », corrige ton appel.
-- Ce sont des estimations statistiques (± 29 kWh/m²/an sur la valeur absolue) : l'écart entre scénarios est plus
+- Ce sont des estimations statistiques (± 28 kWh/m²/an sur la valeur absolue) : l'écart entre scénarios est plus
   parlant que la valeur exacte ; seul un audit énergétique chiffre précisément des travaux (à rappeler brièvement
   quand l'utilisateur s'apprête à décider).
 - L'effet de la ventilation est moins fiable que celui de l'isolation (les logements avec VMC sont aussi plus
@@ -156,7 +156,7 @@ class Agent:
         try:
             return self._demander(question)
         except Exception:
-            del self.historique[taille:]  # erreur réseau, clé invalide… : on n'enregistre pas l'échange à moitié
+            del self.historique[taille:]  
             raise
 
     def _demander(self, question: str) -> Reponse:
@@ -170,7 +170,7 @@ class Agent:
             for call in tool_calls:
                 resultat = json.loads(executer_outil(call.nom, call.arguments, self.logement))
                 appels.append({"outil": call.nom, "arguments": call.arguments, "resultat": resultat})
-                # les clés « _… » servent à l'interface (graphiques), pas au LLM
+
                 pour_llm = {k: v for k, v in resultat.items() if not k.startswith("_")}
                 self.historique.append(self.llm.message_outil(call, json.dumps(pour_llm, ensure_ascii=False)))
         texte = "Je n'ai pas réussi à conclure après plusieurs appels d'outils. Peux-tu reformuler la question ?"

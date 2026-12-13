@@ -1,0 +1,7 @@
+fournisseur,categorie,outil_correct,appel_correct,questions_evaluees,questions_en_erreur,duree_mediane_s
+ollama:qwen2.5:7b,TOTAL,80.0,53.3,30,0.0,10.0
+ollama:qwen2.5:7b,classer,80.0,80.0,5,,
+ollama:qwen2.5:7b,comparer,50.0,50.0,4,,
+ollama:qwen2.5:7b,estimer,100.0,100.0,5,,
+ollama:qwen2.5:7b,hors_champ,50.0,50.0,6,,
+ollama:qwen2.5:7b,simuler,100.0,20.0,10,,

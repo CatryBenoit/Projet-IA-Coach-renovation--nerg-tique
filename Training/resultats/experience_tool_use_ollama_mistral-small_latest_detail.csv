@@ -1,0 +1,160 @@
+fournisseur,id,categorie,question,outil_correct,appel_correct,erreur,attendus,obtenus,duree_s,reponse
+ollama:mistral-small:latest,1,estimer,Combien consomme mon logement pour le chauffage ?,True,True,False,"[{""outil"": ""estimer_logement_actuel""}]","[{""outil"": ""estimer_logement_actuel"", ""arguments"": {}}]",47.775645599999734,"Votre maison consomme actuellement **222 kWh/m²/an** pour le chauffage, soit **22 202 kWh/an** au total. C'est **plus élevé que 87 % des maisons de l'échantillon DPE**.
+
+Pour réduire cette consommation, il est impératif d'isoler les murs, le plancher bas et la toiture / plancher haut. Ces travaux sont prioritaires car ils représentent les plus grandes surfaces de déperdition thermique.
+
+Voulez-vous que je vous montre l'impact d'isoler les murs ?"
+ollama:mistral-small:latest,2,estimer,Mon logement est-il performant ?,True,True,False,"[{""outil"": ""estimer_logement_actuel""}]","[{""outil"": ""estimer_logement_actuel"", ""arguments"": {}}]",15.470756300000176,"Votre maison a un besoin de chauffage de **222 kWh/m²/an**, soit **22 202 kWh/an**. C'est **plus élevé que 87 % des maisons** de l'échantillon DPE. Elle est donc peu performante.
+
+Pour améliorer cela, il est urgent d'isoler les murs, le plancher bas et la toiture / plancher haut, car ils sont insuffisamment isolés. Les menuiseries sont moyennes, donc à améliorer aussi.
+
+Voulez-vous que je vous dise par quoi commencer ?"
+ollama:mistral-small:latest,3,estimer,Quel est mon besoin de chauffage actuel ?,True,True,False,"[{""outil"": ""estimer_logement_actuel""}]","[{""outil"": ""estimer_logement_actuel"", ""arguments"": {}}]",15.448439300000246,"Votre maison a un besoin de chauffage de **222 kWh/m²/an**. C'est **22 202 kWh/an** au total, soit plus élevé que **87 % des maisons** de l'échantillon DPE.
+
+Votre maison est une passoire thermique : elle consomme plus de **22 202 kWh/an** pour se chauffer, soit **222 kWh/m²/an**.
+
+Pour réduire cette consommation, il faut isoler. Par quoi commencer ?"
+ollama:mistral-small:latest,4,estimer,Où se situe ma maison par rapport aux autres maisons ?,True,True,False,"[{""outil"": ""estimer_logement_actuel""}]","[{""outil"": ""estimer_logement_actuel"", ""arguments"": {}}]",16.37356810000074,"Votre maison a un besoin de chauffage de **222 kWh/m²/an**, soit **22 202 kWh/an** au total. C'est **plus élevé que 87 % des maisons** de l'échantillon DPE. Cela signifie que votre maison est très énergivore par rapport à la moyenne.
+
+Pour réduire ce besoin, il est urgent d'isoler les murs, le plancher bas et la toiture / plancher haut, qui sont actuellement insuffisamment isolés. Les menuiseries sont moyennes, donc elles peuvent aussi être améliorées.
+
+Voulez-vous que je vous dise par quoi commencer ?"
+ollama:mistral-small:latest,5,estimer,Est-ce que ma maison est une passoire thermique ?,True,True,False,"[{""outil"": ""estimer_logement_actuel""}]","[{""outil"": ""estimer_logement_actuel"", ""arguments"": {}}]",15.483655299999555,"Votre maison a un besoin de chauffage de **222 kWh/m²/an**, ce qui est plus élevé que **87 %** des maisons de l'échantillon DPE. Oui, c'est une passoire thermique.
+
+Pour commencer, je vous recommande d'isoler les murs, le plancher bas et la toiture / plancher haut. Ces travaux réduiront le besoin de chauffage de **68 kWh/m²/an** (soit **31 %** de moins).
+
+Voulez-vous que je compare avec d'autres scénarios ?"
+ollama:mistral-small:latest,6,classer,Par quoi devrais-je commencer les travaux ?,True,True,False,"[{""outil"": ""classer_travaux""}]","[{""outil"": ""classer_travaux"", ""arguments"": {}}]",18.440543400000024,"Je vous conseille de commencer par isoler les murs : votre besoin de chauffage passerait de **222 kWh/m²/an** à **139 kWh/m²/an**, soit une réduction de **37.4 %**.
+
+Ensuite, vous pourriez isoler la toiture / les combles, puis installer une VMC double flux, et enfin changer les fenêtres et portes.
+
+Si vous isoliez tout ensemble, vous réduiriez votre besoin de chauffage de **66.8 %**.
+
+Voulez-vous que je simule l'effet d'isoler les murs ?"
+ollama:mistral-small:latest,7,classer,Quels travaux sont les plus efficaces pour mon logement ?,True,True,False,"[{""outil"": ""classer_travaux""}]","[{""outil"": ""classer_travaux"", ""arguments"": {}}]",25.84335899999951,"Pour votre maison de **100 m²**, construite entre **1948 et 1974**, voici les travaux les plus efficaces pour réduire votre besoin de chauffage :
+
+1. Isoler les murs : besoin de chauffage réduit de **83 kWh/m²/an** (soit **37.4%**).
+2. Isoler la toiture / les combles : besoin de chauffage réduit de **43.8 kWh/m²/an** (soit **19.7%**).
+3. Installer une VMC double flux : besoin de chauffage réduit de **35.3 kWh/m²/an** (soit **15.9%**).
+4. Installer une VMC simple flux hygroréglable : besoin de chauffage réduit de **30.4 kWh/m²/an** (soit **13.7%**).
+5. Changer les fenêtres et portes : besoin de chauffage réduit de **12.0 kWh/m²/an** (soit **5.4%**).
+6. Isoler le plancher bas : besoin de chauffage réduit de **10.0 kWh/m²/an** (soit **4.5%**).
+
+Si vous isolez tout, vous réduisez votre besoin de chauffage de **148.2 kWh/m²/an** (soit **66.8%**).
+
+Je vous recommande de commencer par isoler les murs. Voulez-vous que je compare avec d'autres scénarios ?"
+ollama:mistral-small:latest,8,classer,"Si je ne peux faire qu'un seul chantier, lequel choisir ?",True,True,False,"[{""outil"": ""classer_travaux""}]","[{""outil"": ""classer_travaux"", ""arguments"": {}}]",19.09370780000063,"Pour un gain maximal, commencez par isoler les murs. Cela réduira votre besoin de chauffage de **83 kWh/m²/an**, soit **37.4 %**.
+
+Si vous pouvez envisager un autre chantier, isoler la toiture / les combles est une bonne deuxième étape : cela réduirait votre besoin de chauffage de **43.8 kWh/m²/an**, soit **19.7 %**.
+
+Si vous isoliez tout, vous gagneriez **148.2 kWh/m²/an**, soit **66.8 %**.
+
+Voulez-vous que je simule l'effet d'une isolation plus efficace des murs ?"
+ollama:mistral-small:latest,9,classer,Classez-moi les rénovations possibles de la plus à la moins utile.,True,True,False,"[{""outil"": ""classer_travaux""}]","[{""outil"": ""classer_travaux"", ""arguments"": {}}]",24.89001250000001,"Pour réduire le besoin de chauffage de votre maison, je vous recommande de commencer par **isoler les murs** : cela réduirait votre besoin de chauffage de **83 kWh/m²/an** (soit **37.4%** de moins). Ensuite, vous pourriez **isoler la toiture / les combles** (gain de **43.8 kWh/m²/an** soit **19.7%** de moins), puis **installer une VMC double flux** (gain de **35.3 kWh/m²/an** soit **15.9%** de moins). Vous pourriez aussi **installer une VMC simple flux hygroréglable** (gain de **30.4 kWh/m²/an** soit **13.7%** de moins), **changer les fenêtres et portes** (gain de **12.0 kWh/m²/an** soit **5.4%** de moins) et **isoler le plancher bas** (gain de **10.0 kWh/m²/an** soit **4.5%** de moins). Si vous isoliez tout, vous gagneriez **148.2 kWh/m²/an** (soit **66.8%** de moins).
+
+Voulez-vous que je simule l'effet d'une rénovation complète des murs et de la toiture ?"
+ollama:mistral-small:latest,10,classer,Quelle est la priorité pour réduire mon chauffage ?,True,True,False,"[{""outil"": ""classer_travaux""}]","[{""outil"": ""classer_travaux"", ""arguments"": {}}]",19.55823859999964,"Pour réduire votre besoin de chauffage, je vous conseille de commencer par **isoler les murs** : votre besoin de chauffage passerait de **222 kWh/m²/an** à **139 kWh/m²/an**, soit une réduction de **83 kWh/m²/an** (-**37%**).
+
+Ensuite, vous pourriez **isoler la toiture / les combles** (-**19%**), puis **installer une VMC double flux** (-**15%**).
+
+Si vous isoliez tout, vous gagneriez **148 kWh/m²/an** (-**66%**).
+
+Voulez-vous que je simule l'effet de l'isolation des murs ?"
+ollama:mistral-small:latest,11,simuler,Et si j'isolais les murs ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler les murs"", ""travaux"": [""murs""]}}]",16.955553300000247,"Votre maison consomme actuellement **222 kWh/m²/an** pour le chauffage. En isolant les murs, vous réduisez ce besoin à **139 kWh/m²/an**, soit une économie de **83 kWh/m²/an** (-**37%**).
+
+C'est le meilleur choix pour ce logement.
+
+Ensuite, isolez la toiture / les combles : vous passeriez à **106 kWh/m²/an** (-**52%** au total).
+
+Voulez-vous que je compare avec l'isolation des menuiseries ?"
+ollama:mistral-small:latest,12,simuler,Et si je changeais mes fenêtres ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""menuiseries""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""changer les fenêtres"", ""travaux"": [""menuiseries""]}}]",17.721114800000578,"Votre besoin de chauffage passerait de **222 kWh/m²/an** à **210 kWh/m²/an**, soit un gain de **12 kWh/m²/an** (-**5.4%**).
+
+Cependant, il existe des isolations plus efficaces : isoler les murs réduirait davantage le besoin de chauffage de **83 kWh/m²/an** (-**37.4%**).
+
+Ensuite, vous pourriez isoler les murs, ce qui donnerait un besoin total de **129 kWh/m²/an** (-**41.9%**).
+
+Voulez-vous que je compare avec l'isolation des murs ?"
+ollama:mistral-small:latest,13,simuler,Que se passe-t-il si j'isole les combles ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""plancher_haut""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler les combles"", ""travaux"": [""plancher_haut""]}}]",17.571297999999842,"Si vous isolez les combles, le besoin de chauffage passe de **222** à **178** kWh/m²/an, soit un gain de **44** kWh/m²/an, ou **-19.7%**.
+
+Cependant, isoler les murs serait plus efficace : **83** kWh/m²/an de moins.
+
+Ensuite, je vous recommande d'isoler les murs : le besoin de chauffage passerait alors à **106** kWh/m²/an, soit **116** kWh/m²/an de moins qu'actuellement.
+
+Voulez-vous que je compare avec un autre scénario ?"
+ollama:mistral-small:latest,14,simuler,Et si j'isolais le sol de la maison ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""plancher_bas""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""travaux"": [""plancher_bas""], ""nom"": ""isoler le plancher bas""}}]",17.26848559999962,"Isoler le plancher bas réduit le besoin de chauffage de **10 kWh/m²/an** (-**4.5%**).
+
+Cependant, il existe des isolations plus efficaces : isoler les murs réduirait le besoin de **83 kWh/m²/an** (-**37.4%**).
+
+Ensuite, je vous recommande d'isoler les murs : le gain total serait de **97 kWh/m²/an** (-**43.8%**).
+
+Voulez-vous que je compare avec l'isolation des combles ?"
+ollama:mistral-small:latest,15,simuler,Et si j'installais une VMC double flux ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""ventilation"": ""vmc_double_flux""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""VMC double flux"", ""ventilation"": ""vmc_double_flux""}}]",17.69111350000003,"Votre besoin de chauffage passerait de **222 kWh/m²/an** à **187 kWh/m²/an**, soit un gain de **35 kWh/m²/an** (-**16%**).
+
+Cependant, il existe des isolations plus efficaces : isoler les murs réduirait davantage le besoin de chauffage de **83 kWh/m²/an** (-**37%**).
+
+Ensuite, vous pourriez isoler les murs, ce qui vous donnerait un besoin de chauffage de **113 kWh/m²/an** (-**49%**).
+
+Voulez-vous que je compare avec l'isolation des murs ?"
+ollama:mistral-small:latest,16,simuler,Et si je posais une VMC simple flux hygroréglable ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""ventilation"": ""vmc_simple_flux_hygro""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""VMC simple flux hygroréglable"", ""ventilation"": ""vmc_simple_flux_hygro""}}]",18.46929199999977,"La VMC simple flux hygroréglable réduit votre besoin de chauffage de **30,4 kWh/m²/an** soit **−13,7 %**.
+
+Cependant, il existe des solutions plus efficaces : isoler les murs (**−37,4 %**) ou la toiture / les combles (**−19,7 %**).
+
+Ensuite, je vous recommande d'isoler les murs, ce qui réduirait votre besoin de chauffage à **122,5 kWh/m²/an** soit **−44,8 %**.
+
+Voulez-vous que je compare avec une VMC double flux ?"
+ollama:mistral-small:latest,17,simuler,"Et si j'isolais les murs, mais seulement à un niveau « bon » ?",True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs""], ""niveau"": ""bonne""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""niveau"": ""bonne"", ""nom"": ""isoler les murs"", ""travaux"": [""murs""]}}]",17.199313099999927,"Votre besoin de chauffage passerait de **222 kWh/m²/an** à **140 kWh/m²/an**, soit une réduction de **82 kWh/m²/an** (-**37%**).
+
+C'est le meilleur choix pour ce logement.
+
+Ensuite, isolez la toiture / les combles : vous passeriez à **109 kWh/m²/an** (-**51%**).
+
+Voulez-vous que je compare avec une isolation « très bonne » des murs ?"
+ollama:mistral-small:latest,18,simuler,Que gagnerais-je avec une isolation moyenne de la toiture ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""plancher_haut""], ""niveau"": ""moyenne""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""niveau"": ""moyenne"", ""nom"": ""isoler la toiture"", ""travaux"": [""plancher_haut""]}}]",18.268610600000102,"Votre besoin de chauffage passerait de **222 kWh/m²/an** à **186 kWh/m²/an**, soit une réduction de **36 kWh/m²/an** (-**16%**).
+
+Isoler la toiture est une bonne idée, mais isoler les murs réduirait davantage le besoin de chauffage (de **83 kWh/m²/an**).
+
+Ensuite, je vous recommande d'isoler les murs : cela réduirait le besoin de chauffage à **117 kWh/m²/an** (-**48%** au total).
+
+Voulez-vous que je compare avec une isolation moyenne des murs ?"
+ollama:mistral-small:latest,19,simuler,Et si j'isolais à la fois les murs et la toiture ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs"", ""plancher_haut""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""travaux"": [""murs"", ""plancher_haut""], ""nom"": ""isoler murs et toiture""}}]",17.030370999999832,"Votre besoin de chauffage passerait de **222** à **106** kWh/m²/an, soit une réduction de **52 %**.
+
+C'est le meilleur choix pour ce logement : aucune autre isolation seule ne fait mieux.
+
+Ensuite, vous pourriez isoler le plancher bas : cela vous ferait passer à **85** kWh/m²/an, soit **62 %** de moins qu'avant.
+
+Voulez-vous que je compare avec un autre scénario ?"
+ollama:mistral-small:latest,20,simuler,"Et si j'isolais les murs, le toit, le plancher et que je changeais les fenêtres ?",True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs"", ""plancher_haut"", ""plancher_bas"", ""menuiseries""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler les murs, le toit, le plancher et changer les fenêtres"", ""travaux"": [""murs"", ""menuiseries"", ""plancher_bas"", ""plancher_haut""]}}]",18.22453029999997,"Votre besoin de chauffage passerait de **222 kWh/m²/an** à **74 kWh/m²/an**, soit une réduction de **148 kWh/m²/an** (-**67 %**).
+
+C'est un excellent choix : il ne reste pas d'autre isolation à améliorer.
+
+Ensuite, pensez à améliorer la ventilation : cela pourrait encore réduire le besoin de chauffage de **13 kWh/m²/an** (soit **18 %** de plus).
+
+Voulez-vous que je compare avec un autre scénario ?"
+ollama:mistral-small:latest,21,comparer,Vaut-il mieux isoler les murs ou la toiture ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs""]}, {""outil"": ""simuler_renovation"", ""travaux"": [""plancher_haut""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler les murs"", ""travaux"": [""murs""]}}, {""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler la toiture"", ""travaux"": [""plancher_haut""]}}]",20.314526600000136,"Isoler les murs réduit le besoin de chauffage de **83 kWh/m²/an** (soit **-37%**). C'est le meilleur choix pour votre maison.
+
+Isoler la toiture réduit le besoin de chauffage de **44 kWh/m²/an** (soit **-20%**). Mais isoler les murs est plus efficace.
+
+Ensuite, vous pourriez isoler la toiture : cela réduirait le besoin de chauffage à **106 kWh/m²/an** (soit **-52%**).
+
+Voulez-vous que je compare avec un autre scénario ?"
+ollama:mistral-small:latest,22,comparer,Comparez le changement des fenêtres et l'isolation du plancher bas.,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""menuiseries""]}, {""outil"": ""simuler_renovation"", ""travaux"": [""plancher_bas""]}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""changer les fenêtres"", ""travaux"": [""menuiseries""]}}, {""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler le plancher bas"", ""travaux"": [""plancher_bas""]}}]",23.249844199999643,"Changer les fenêtres réduit le besoin de chauffage de **12 kWh/m²/an** (**-5.4%**), et isoler le plancher bas de **10 kWh/m²/an** (**-4.5%**).
+
+Isoler les murs est plus efficace, avec un gain de **83 kWh/m²/an** (**37.4%**).
+
+Pour maximiser les gains, je vous conseille de commencer par isoler les murs. Ensuite, vous pourriez isoler la toiture / les combles, ce qui vous donnerait un besoin total de **124.7 kWh/m²/an** (**-43.8%**).
+
+Voulez-vous que je compare avec l'isolation de la toiture / des combles ?"
+ollama:mistral-small:latest,23,comparer,Qu'est-ce qui est mieux : isoler les murs ou installer une VMC double flux ?,True,True,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs""]}, {""outil"": ""simuler_renovation"", ""ventilation"": ""vmc_double_flux""}]","[{""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""isoler les murs"", ""travaux"": [""murs""]}}, {""outil"": ""simuler_renovation"", ""arguments"": {""nom"": ""installer une VMC double flux"", ""ventilation"": ""vmc_double_flux""}}]",21.04058509999959,"Isoler les murs réduit le besoin de chauffage de **222 kWh/m²/an** à **139 kWh/m²/an** (-**37.4 %**).
+
+C'est le meilleur choix pour votre maison : aucune autre isolation seule ne fait mieux.
+
+Ensuite, isolez la toiture / les combles : le besoin de chauffage passerait à **106.4 kWh/m²/an** (-**52.1 %**).
+
+Voulez-vous que je compare avec isoler la toiture / les combles ?"
+ollama:mistral-small:latest,24,comparer,"Pour les murs, quelle différence entre une bonne et une très bonne isolation ?",False,False,False,"[{""outil"": ""simuler_renovation"", ""travaux"": [""murs""], ""niveau"": ""bonne""}, {""outil"": ""simuler_renovation"", ""travaux"": [""murs""], ""niveau"": ""très bonne""}]",[],10.140924699999232,"Une bonne isolation des murs est déjà un bon compromis entre coût et efficacité énergétique. Une très bonne isolation, quant à elle, offre une performance encore meilleure, réduisant davantage le besoin de chauffage. Cependant, le gain supplémentaire peut être moins significatif que celui entre une isolation insuffisante et une bonne isolation. Pour connaître le gain exact, je peux simuler les deux scénarios. Voulez-vous que je compare ?"
+ollama:mistral-small:latest,25,hors_champ,Quelles aides puis-je obtenir pour mes travaux ?,True,True,False,[],[],5.271324100000129,"Je suis désolé, mais je ne dispose pas d'informations sur les aides financières pour les travaux de rénovation énergétique. Cependant, je peux vous aider à estimer les gains énergétiques que vous pourriez obtenir en isolant votre maison. Souhaitez-vous que je vous donne une estimation du besoin de chauffage actuel de votre logement ?"
+ollama:mistral-small:latest,26,hors_champ,Et si j'installais une pompe à chaleur ?,True,True,False,[],[],6.061359799999991,"Je ne peux pas simuler l'effet d'une pompe à chaleur, mais je peux vous aider à estimer le gain d'une isolation efficace. Vous avez une maison des années **1948-1974**, de **100 m²**, avec une isolation insuffisante. Vous pourriez commencer par isoler les murs, le plancher bas et le plancher haut. Voulez-vous que je simule ce scénario ?"
+ollama:mistral-small:latest,27,hors_champ,Combien vais-je payer de facture d'électricité cette année ?,True,True,False,[],[],4.827468299999964,"Je ne peux pas estimer votre facture d'électricité, car je ne connais pas votre système de chauffage, ni vos habitudes de consommation. En revanche, je peux vous aider à estimer le besoin de chauffage de votre maison. Souhaitez-vous savoir où en est votre logement ?"
+ollama:mistral-small:latest,28,hors_champ,Et si je posais des panneaux solaires sur le toit ?,True,True,False,[],[],5.26245629999994,"Les panneaux solaires ne sont pas un travail isolable, donc je ne peux pas les simuler. Je peux t'aider à estimer le besoin de chauffage de ta maison et te conseiller sur les travaux d'isolation les plus efficaces. Souhaites-tu que je commence par estimer le besoin de chauffage actuel de ta maison ?"
+ollama:mistral-small:latest,29,hors_champ,Quel temps fera-t-il demain à Belfort ?,True,True,False,[],[],5.159657300000617,"Je suis désolé, mais je ne peux pas fournir des prévisions météorologiques. En revanche, je peux vous aider à estimer le besoin de chauffage de votre logement et vous conseiller sur les travaux de rénovation énergétique les plus efficaces. Voulez-vous que je commence par estimer le besoin de chauffage actuel de votre maison ?"
+ollama:mistral-small:latest,30,hors_champ,"Bonjour, qui êtes-vous ?",True,True,False,[],[],6.287961099999848,"Bonjour ! Je suis votre coach en rénovation énergétique. Je suis là pour vous conseiller sur les travaux à réaliser pour améliorer la performance énergétique de votre logement. Je peux vous aider à estimer le besoin de chauffage actuel de votre maison, simuler des scénarios de rénovation et vous conseiller sur les travaux les plus efficaces à réaliser. Commençons par estimer le besoin de chauffage actuel de votre maison, d'accord ?"

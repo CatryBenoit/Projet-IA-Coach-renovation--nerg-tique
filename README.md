@@ -38,15 +38,16 @@ dans `FOURNISSEURS` ([`Back/agent.py`](Back/agent.py)).
 
 ```bash
 # 1. Données et modèle (une seule fois)
-uv run python Training/download_dpe.py           # échantillon de 50 000 DPE via l'API ADEME (~1 min)
-uv run python Training/prepare_dpe.py            # nettoyage -> Training/data/dpe_propre.csv
-uv run python Training/experience_regression.py  # expérience Ridge / XGBoost / XGBoost monotone (~1 min)
-uv run python Training/train.py                  # modèle retenu -> models/chauffage_dpe_xgb.joblib
-uv run python Training/experience_tool_use.py    # expérience tool use (30 questions, LLM dont la clé est dans .env)
+uv run jupyter execute --inplace Training/notebooks/donnees.ipynb              # 50 000 DPE via l'API ADEME (~1 min), puis nettoyage
+uv run jupyter execute --inplace Training/notebooks/regression.ipynb           # réglage et comparaison des modèles, puis modèle retenu -> models/ (~1 min)
+uv run jupyter execute --inplace Training/notebooks/experience_tool_use.ipynb  # expérience tool use (30 questions, LLM dont la clé est dans .env)
 
 # 2. Application
 uv run streamlit run Front/app.py
 ```
+
+Les notebooks peuvent aussi s'ouvrir dans VS Code ou Jupyter (noyau `.venv`) et s'exécuter cellule par cellule, dans
+l'ordre ci-dessus.
 
 L'application tient sur une page :
 - **Votre logement** (barre latérale) : type (et étage pour un appartement), année de construction, surface,
@@ -95,17 +96,15 @@ Back/
 Front/
   app.py                   application Streamlit
 Training/
-  download_dpe.py          téléchargement d'un échantillon via l'API ADEME
-  prepare_dpe.py           nettoyage et encodage
-  experience_regression.py expérience Ridge / XGBoost / XGBoost monotone
-  train.py                 entraînement du modèle retenu (joblib.dump)
+  notebooks/
+    donnees.ipynb               téléchargement d'un échantillon via l'API ADEME, nettoyage et encodage
+    exploration.ipynb           exploration des données et premiers tests
+    regression.ipynb            recherche des paramètres, expérience Ridge / XGBoost / XGBoost monotone, modèle retenu
+    experience_tool_use.ipynb   expérience tool use : comparaison de LLM sur les questions annotées
   questions_tool_use.json  30 questions annotées à la main (outil et paramètres attendus)
-  experience_tool_use.py   expérience tool use : comparaison de LLM sur ces questions
-  notebooks/exploration.ipynb
   resultats/               sorties de l'expérience (CSV, graphique)
   data/                    CSV DPE (non versionnés, régénérables)
 models/                    modèle .joblib (non versionné) et ses mesures .json
-Cours/                     support du cours inversé
 ```
 
 ## Données
@@ -114,7 +113,7 @@ Cours/                     support du cours inversé
   <https://data.ademe.fr/datasets/dpe03existant> (référencé sur
   [data.gouv.fr](https://www.data.gouv.fr/datasets/dpe-logements-existants-depuis-juillet-2021)).
   ~16 millions de DPE réels ; on télécharge un échantillon aléatoire de 50 000 DPE de **logements individuels**
-  (maisons, appartements), sans adresse. Après nettoyage : 46 727 DPE.
+  (maisons, appartements), sans adresse. Après nettoyage : 46 735 DPE.
   Cible : besoin de chauffage annuel / surface habitable (kWh/m²/an).
   Entrées : type, période de construction, surface, hauteur, niveaux, zone climatique, altitude, inertie,
   **qualité d'isolation** (murs, menuiseries, plancher bas, plancher haut), ventilation.
@@ -142,34 +141,56 @@ Notebook : [`Training/notebooks/exploration.ipynb`](Training/notebooks/explorati
 
 ## Notions et expériences
 
+### Recherche des meilleurs paramètres
+
+Notebook : [`Training/notebooks/regression.ipynb`](Training/notebooks/regression.ipynb) (partie 1) — résultat dans `Training/resultats/meilleurs_parametres.json`.
+
+- **20 % des DPE (9 347) sont mis de côté** : ni la recherche ni l'expérience suivante ne les voient. Tout le réglage se
+  fait sur les 37 388 autres, en validation croisée 5 plis, avec la MAE comme critère.
+- **Ridge** : grille de 13 valeurs d'`alpha`. **XGBoost** (avec et sans contrainte) : recherche aléatoire de
+  40 combinaisons de 7 paramètres.
+- La recherche (~10 min) n'est refaite que si `RECHERCHER = True` dans le notebook, ou si le fichier de résultat n'existe pas.
+
+MAE sur les 20 % de test, jamais vus :
+
+| Modèle | Réglage à la main | Paramètres optimisés | Gain |
+|---|---|---|---|
+| Ridge | 33,0 | 33,0 | 0,0 |
+| XGBoost | 28,2 | 27,9 | 0,3 |
+| XGBoost monotone | 28,5 | **28,2** | 0,3 |
+
+**Lecture :** le réglage ne fait gagner qu'environ 1 % d'erreur. Les valeurs choisies à la main étaient déjà bonnes : la
+limite vient surtout des données (bruit des DPE, variables manquantes), pas des paramètres.
+
 ### Expérience régression : Ridge vs XGBoost vs XGBoost monotone
 
-Script : [`Training/experience_regression.py`](Training/experience_regression.py) — résultats dans `Training/resultats/`.
+Notebook : [`Training/notebooks/regression.ipynb`](Training/notebooks/regression.ipynb) (partie 2) — résultats dans `Training/resultats/`.
 
 ```bash
-uv run python Training/experience_regression.py   # ~1 min
+uv run jupyter execute --inplace Training/notebooks/regression.ipynb  # ~1 min
 ```
 
-- **Données** : 46 727 DPE, validation croisée 5 plis (chaque DPE sert une fois de test, jamais vu à l'entraînement).
+- **Données** : 37 388 DPE (hors 20 % de test), validation croisée 5 plis (chaque DPE sert une fois de test, jamais vu à l'entraînement).
 - **Précision** : MAE en kWh/m²/an (erreur moyenne en valeur absolue, lisible dans l'unité de la cible et peu sensible
   à la longue traîne des passoires thermiques).
 - **Cohérence** : pour chaque logement de test, on simule chaque amélioration possible d'un levier d'isolation
-  (murs, menuiseries, plancher bas, plancher haut ; ex. « insuffisante » → « bonne »), soit 283 220 scénarios.
+  (murs, menuiseries, plancher bas, plancher haut ; ex. « insuffisante » → « bonne »), soit 226 620 scénarios.
   Un scénario est **incohérent** si mieux isoler fait *monter* le besoin prédit.
-- **XGBoost monotone** : mêmes hyperparamètres, plus `monotone_constraints = -1` sur les 4 variables d'isolation
+- **Paramètres** : chaque modèle utilise ses meilleurs paramètres (voir ci-dessus).
+- **XGBoost monotone** : XGBoost avec `monotone_constraints = -1` sur les 4 variables d'isolation
   (la prédiction ne peut que baisser ou rester stable quand l'isolation s'améliore).
 
 | Modèle | MAE (± écart-type) | R² | Scénarios incohérents | Gain médian « murs insuffisants → très bons » |
 |---|---|---|---|---|
-| Ridge | 33,2 ± 0,2 | 0,58 | 0 % | 36 % |
-| XGBoost | **28,4 ± 0,2** | 0,66 | **5,2 %** (14 725) | 41 % |
-| XGBoost monotone | 28,7 ± 0,2 | 0,65 | **0 %** | 39 % |
+| Ridge | 33,1 ± 0,4 | 0,58 | 0 % | 35 % |
+| XGBoost | **28,2 ± 0,4** | 0,66 | **2,1 %** (4 745) | 40 % |
+| XGBoost monotone | 28,5 ± 0,5 | 0,66 | **0 %** | 39 % |
 
 ![Expérience régression](Training/resultats/experience_regression.png)
 
 **Lecture :**
-- XGBoost réduit l'erreur de 14 % par rapport à Ridge : les effets ne sont pas linéaires et interagissent.
-- Sans contrainte, **1 scénario sur 20** dit qu'isoler augmente le chauffage : inacceptable pour un coach.
+- XGBoost réduit l'erreur de 15 % par rapport à Ridge : les effets ne sont pas linéaires et interagissent.
+- Sans contrainte, **1 scénario sur 50** dit qu'isoler augmente le chauffage : inacceptable pour un coach.
 - La contrainte de monotonie supprime toutes ces incohérences pour **+0,3 kWh/m²/an de MAE** (+1 %), un coût
   observé sur les 5 plis mais du même ordre que l'écart-type entre plis.
 - Ridge est cohérent ici parce que ses coefficients d'isolation sont négatifs, mais rien ne le garantit (un seul effet
@@ -177,13 +198,14 @@ uv run python Training/experience_regression.py   # ~1 min
 
 → **Modèle retenu pour l'application : XGBoost monotone.**
 
-### Expérience tool use : l'agent appelle-t-il le bon outil ? (Mistral vs qwen2.5:7b local)
+### Expérience tool use : l'agent appelle-t-il le bon outil ? (mistral-small vs qwen2.5:7b, en local)
 
-Script : [`Training/experience_tool_use.py`](Training/experience_tool_use.py) — jeu de test :
+Notebook : [`Training/notebooks/experience_tool_use.ipynb`](Training/notebooks/experience_tool_use.ipynb) — jeu de test :
 [`Training/questions_tool_use.json`](Training/questions_tool_use.json) — résultats dans `Training/resultats/`.
 
 ```bash
-uv run python Training/experience_tool_use.py mistral ollama   # ~2 min avec Mistral, 30 à 90 min avec Ollama sur CPU
+# LLM à comparer : variable CHOISIS du notebook (par défaut ollama:mistral-small:latest et ollama:qwen2.5:7b)
+uv run jupyter execute --inplace --timeout=-1 Training/notebooks/experience_tool_use.ipynb  # ~15 min avec une RTX 2060 (6 Go)
 ```
 
 - **Jeu de test annoté à la main** : 30 questions posées sur le logement d'exemple (maison 1948-1974, mal isolée),
@@ -201,38 +223,41 @@ uv run python Training/experience_tool_use.py mistral ollama   # ~2 min avec Mis
   - **outil correct** : l'ensemble des outils appelés est exactement celui attendu ;
   - **appel correct** : en plus, les paramètres sont les bons (le nom du scénario n'est pas évalué ; « niveau »
     absent = « très bonne », la valeur par défaut de l'outil).
-- **Comparaison** : un LLM en ligne (Mistral) et un LLM local de 7 milliards de paramètres (qwen2.5:7b avec Ollama),
-  avec le même prompt système et les mêmes outils. Chaque question est posée à un agent neuf (sans historique).
+- **Comparaison** : deux LLM locaux avec Ollama, mistral-small (24 milliards de paramètres) et qwen2.5:7b
+  (7 milliards), même prompt système, mêmes outils, même machine. Chaque question est posée à un agent neuf (sans historique).
 - **Point de vigilance** : la catégorie « hors champ » ne suffit pas seule (un agent qui n'appelle jamais d'outil
   y aurait 100 %) ; c'est le score sur l'ensemble des catégories qui compte.
 
-**Résultats** (`Training/resultats/experience_tool_use_<fournisseur>.csv`, détail question par question dans
+**Résultats** (`Training/resultats/experience_tool_use_ollama_<modèle>.csv`, détail question par question dans
 `…_detail.csv`) :
 
-| Catégorie | qwen2.5:7b (Ollama, CPU) : outil correct | qwen2.5:7b : appel correct | Mistral : outil correct | Mistral : appel correct |
+| Catégorie | mistral-small : outil correct | mistral-small : appel correct | qwen2.5:7b : outil correct | qwen2.5:7b : appel correct |
 |---|---|---|---|---|
-| estimer (5) | 100 % | 100 % | *à compléter* | *à compléter* |
-| classer (5) | 80 % | 80 % | | |
-| simuler (10) | 100 % | 20 % | | |
-| comparer (4) | 50 % | 50 % | | |
-| hors champ (6) | 33 % | 33 % | | |
-| **Total (30)** | **77 %** | **50 %** | | |
-| Durée médiane d'une réponse | 107 s | | | |
+| estimer (5) | 100 % | 100 % | 100 % | 100 % |
+| classer (5) | 100 % | 100 % | 80 % | 80 % |
+| simuler (10) | 100 % | 100 % | 100 % | 20 % |
+| comparer (4) | 75 % | 75 % | 50 % | 50 % |
+| hors champ (6) | 100 % | 100 % | 50 % | 50 % |
+| **Total (30)** | **97 %** | **97 %** | **80 %** | **53 %** |
+| Durée médiane d'une réponse | 17 s | | 10 s | |
 
-**Lecture (qwen2.5:7b) :**
-- **Choisir l'outil** marche bien quand la question est directe : 19 bons outils sur 20 pour estimer, classer et
-  simuler. La description des outils suffit.
-- **Remplir les paramètres** est le point faible : 8 simulations sur 10 ont le bon outil mais de mauvais paramètres.
-  Valeurs hors liste (`"toiture"` au lieu de `"plancher_haut"`, `"bon"` au lieu de `"bonne"`, `"ventilation"` ou
-  `"pompe_a_chaleur"` dans `travaux`), appels répétés à l'identique, ou plusieurs niveaux simulés alors qu'un seul
-  était demandé.
-- **Hors champ** : le petit modèle veut presque toujours appeler un outil (« aides » → `estimer_logement_actuel`,
-  « panneaux solaires » → isoler la toiture). Le texte finit souvent par dire que la question sort du champ, mais
-  l'appel inutile montre qu'il ne « sait » pas qu'aucun outil ne convient.
-- **Risque observé** : quand un appel échoue (paramètre invalide), qwen a parfois **inventé des chiffres**
-  (« 105 → 95 kWh/m²/an » pour la VMC hygroréglable, alors que l'outil n'avait rien renvoyé) : c'est pour ce cas que
-  l'interface affiche les appels et leurs résultats sous chaque réponse.
-- **Comparer** : 2 sur 4 ; « murs ou toiture ? » a donné une simple estimation au lieu de deux simulations.
+Un premier passage de qwen2.5:7b, le 4 décembre sur CPU (`experience_tool_use_ollama.csv`), donnait 77 % et
+50 % : l'ordre de grandeur est stable.
+
+**Lecture :**
+- **Choisir l'outil est plus facile que remplir ses paramètres** : pour les simulations, qwen2.5:7b prend toujours le bon
+  outil mais ne réussit que 2 appels sur 10. Valeurs hors liste (`"toiture"` au lieu de `"plancher_haut"`, `"bon"` au lieu
+  de `"bonne"`), ventilation placée dans `travaux`, ou simulations supplémentaires non demandées.
+- **mistral-small** réussit 29 questions sur 30. Sa seule erreur : « quelle différence entre une bonne et une très bonne
+  isolation ? », à laquelle il répond de façon générale, sans lancer les deux simulations.
+- **Hors champ** : qwen2.5:7b appelle un outil une fois sur deux alors qu'aucun ne convient (pompe à chaleur, aides,
+  facture d'électricité) ; mistral-small s'abstient à chaque fois.
+- **Risque observé : des chiffres inventés.** Après un appel refusé, qwen2.5:7b a annoncé pour la VMC double flux un besoin
+  de 1 234 puis 1 020 kWh/m²/an, que l'outil n'a jamais renvoyé. À « murs ou toiture ? », il annonce −45 % pour les murs sans
+  l'avoir simulé (le modèle donne −37 %). C'est pour cela que l'interface affiche les appels et leurs résultats.
+- **Compromis** : le meilleur LLM est aussi plus lourd (14 Go contre 5 Go) et plus lent (17 s contre 10 s).
+
+→ **LLM local conseillé : mistral-small** (`OLLAMA_MODEL=mistral-small:latest` dans `.env`).
 
 ## Limites
 
@@ -240,14 +265,16 @@ uv run python Training/experience_tool_use.py mistral ollama   # ~2 min avec Mis
   sur des logements réellement rénovés.
 - **Extrapolation** : un logement ancien aux murs très bien isolés est rare dans les données ; l'application le
   signale quand il y a moins de 30 DPE comparables (même type, même période, même niveau).
-- **Bruit** : erreur moyenne ≈ 29 kWh/m²/an sur la valeur absolue (R² ≈ 0,66) ; l'écart entre scénarios est plus
+- **Bruit** : erreur moyenne ≈ 28 kWh/m²/an sur la valeur absolue (R² ≈ 0,67) ; l'écart entre scénarios est plus
   parlant que la valeur exacte.
 - **Ventilation** : non contrainte et confondue avec l'âge du logement (les VMC sont plus récentes).
 - **Hors modèle** : système de chauffage, coût des travaux, aides, facture.
 - **Agent** : le LLM peut remplir des paramètres non demandés ou mal choisir un outil (constaté avec `qwen2.5:7b`,
   voir « Choix de conception ») ; les appels sont affichés sous chaque réponse. Avec une API (Mistral, NVIDIA), les
   questions et la description du logement sont envoyées à un service externe ; en local (Ollama), rien ne sort de la machine
-  mais une réponse prend 1 à 3 minutes sur CPU.
-- **Évaluation du tool use** : 30 questions rédigées par nous, sur un seul logement : elles ne couvrent pas toutes les
+  mais une réponse prend 10 à 20 s avec une carte graphique, et
+  1 à 3 minutes sur CPU.
+- **Évaluation du tool use** : 30 questions rédigées par nous, sur un seul logement, posées une seule fois à chaque LLM
+  (une question pèse 3 points de pourcentage) : elles ne couvrent pas toutes les
   formulations possibles ; la qualité du texte de la réponse (chiffres bien recopiés, conseils) n'est pas notée
   automatiquement.

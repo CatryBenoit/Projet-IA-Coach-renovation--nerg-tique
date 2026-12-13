@@ -1,7 +1,7 @@
 """Modèle de besoin de chauffage (DPE ADEME) et évaluation de scénarios de rénovation.
 
-Le modèle est produit par Training/train.py : XGBoost avec contraintes de monotonie sur l'isolation
-(choix justifié par Training/experience_regression.py).
+Le modèle est produit par Training/notebooks/regression.ipynb : XGBoost avec contraintes de monotonie sur l'isolation
+(choix justifié dans la partie 2 de ce notebook).
 
 Un logement est décrit par un dictionnaire LISIBLE (ce que voient l'utilisateur et le LLM), par exemple
 {"type_batiment": "maison", "periode_construction": "1948-1974", "isolation_murs": "insuffisante", ...}.
@@ -68,7 +68,8 @@ def charger_modele() -> dict:
     """Paquet joblib : model, features, categories, quantiles, effectifs, meta."""
     if not MODEL_PATH.exists():
         raise FileNotFoundError(f"{MODEL_PATH.relative_to(ROOT)} introuvable : lancer "
-                                "`uv run python Training/train.py` (après download_dpe.py et prepare_dpe.py).")
+                                "`uv run jupyter execute --inplace Training/notebooks/regression.ipynb` "
+                                "(après donnees.ipynb).")
     return joblib.load(MODEL_PATH)
 
 

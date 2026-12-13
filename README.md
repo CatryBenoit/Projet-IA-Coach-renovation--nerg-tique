@@ -40,6 +40,7 @@ dans `FOURNISSEURS` ([`Back/agent.py`](Back/agent.py)).
 uv run python Training/download_dpe.py           # échantillon de 50 000 DPE via l'API ADEME (~1 min)
 uv run python Training/prepare_dpe.py            # nettoyage -> Training/data/dpe_propre.csv
 uv run python Training/experience_regression.py  # expérience Ridge / XGBoost / XGBoost monotone (~1 min)
+uv run python Training/experience_hyperparametres.py  # effet de chaque hyperparamètre, pour le cours (~5 min)
 uv run python Training/train.py                  # modèle retenu -> models/chauffage_dpe_xgb.joblib
 uv run python Training/experience_tool_use.py    # expérience tool use (30 questions, LLM dont la clé est dans .env)
 
@@ -97,6 +98,7 @@ Training/
   download_dpe.py          téléchargement d'un échantillon via l'API ADEME
   prepare_dpe.py           nettoyage et encodage
   experience_regression.py expérience Ridge / XGBoost / XGBoost monotone
+  experience_hyperparametres.py effet de chaque hyperparamètre (validation, test jamais utilisé)
   train.py                 entraînement du modèle retenu (joblib.dump)
   questions_tool_use.json  30 questions annotées à la main (outil et paramètres attendus)
   experience_tool_use.py   expérience tool use : comparaison de LLM sur ces questions
@@ -104,7 +106,7 @@ Training/
   resultats/               sorties de l'expérience (CSV, graphique)
   data/                    CSV DPE (non versionnés, régénérables)
 models/                    modèle .joblib (non versionné) et ses mesures .json
-Cours/                     support du cours inversé
+Cours/                     support du cours inversé (déroulé) et fiche théorique détaillée
 ```
 
 ## Données

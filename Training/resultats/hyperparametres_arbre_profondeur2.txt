@@ -1,0 +1,7 @@
+0:[isolation_murs<1] yes=1,no=2,missing=2,gain=34368824,cover=28035
+	1:[isolation_plancher_haut<1] yes=3,no=4,missing=4,gain=15530754,cover=16232
+		3:leaf=74.0952072,cover=5329
+		4:leaf=8.22865009,cover=10903
+	2:[isolation_plancher_bas<3] yes=5,no=6,missing=6,gain=3464120,cover=11803
+		5:leaf=-25.2251453,cover=6368
+		6:leaf=-59.6014824,cover=5435

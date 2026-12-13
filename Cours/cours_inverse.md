@@ -5,6 +5,9 @@
 > deux membres du binôme doivent pouvoir présenter chaque partie.**
 > Tous les chiffres viennent du dépôt (`Training/resultats/`, `models/chauffage_dpe_xgb_metrics.json`) et du
 > logement d'exemple de l'application (maison 1948-1974, 100 m², zone H1a, mal isolée).
+> **Le fond théorique** (fonctionnement de Ridge et de XGBoost, rôle et effet mesuré de chaque paramètre, échange
+> JSON réel avec l'API, conception des outils) est dans [`notions_detaillees.md`](notions_detaillees.md) : à
+> maîtriser tous les deux, même si tout ne sera pas dit en 15 minutes.
 
 ## Minutage
 
@@ -80,7 +83,7 @@ connaît cette quantité. Contre-exemples à donner :
 - pour connaître l'**effet causal** d'un chantier, il faudrait mesurer les mêmes logements avant et après
   travaux. Une régression sur des logements différents ne le donne pas (voir les limites).
 
-### 2.2 Les données (45 s)
+### 2.2 Les données (30 s)
 
 - **DPE de l'ADEME** (Licence Ouverte Etalab 2.0) : 16 millions de diagnostics réels. Échantillon aléatoire de
   50 000 logements, **46 727** après nettoyage.
@@ -90,15 +93,43 @@ connaît cette quantité. Contre-exemples à donner :
   `ubat`, le R² passe de 0,66 à 0,78… parce que `ubat` est **calculé à partir des mêmes données que la cible**.
   En vrai, l'utilisateur ne la connaît pas : on l'a exclue.
 
-### 2.3 Deux familles de modèles (1 min)
+### 2.3 Comment marche XGBoost (1 min 30)
 
-| | **Ridge** | **XGBoost** |
-|---|---|---|
-| Principe | une droite (un hyperplan) : chaque variable a **un** coefficient, pénalisé pour éviter le surapprentissage | des centaines d'**arbres de décision** ajoutés un par un, chacun corrige les erreurs des précédents (boosting) |
-| Capte | des effets additifs | des effets **non linéaires et des interactions** (isoler les murs ne rapporte pas pareil en zone H1 et H3) |
-| Ici | 600 arbres, profondeur 6, taux d'apprentissage 0,05 | |
+> Détails, formules et mesures : [`notions_detaillees.md`](notions_detaillees.md), parties A2 à A5.
 
-### 2.4 Mesurer (45 s)
+**Point de comparaison : Ridge**, une droite. Chaque variable a **un** coefficient, le même pour tous les
+logements : isoler les murs ferait gagner autant de kWh à Nice qu'à Strasbourg.
+
+**1. Un arbre de régression** pose des questions et prédit une valeur par feuille. Le **premier arbre appris sur
+nos DPE** (profondeur 2) :
+
+```
+                 murs insuffisants ?
+              oui /              \ non
+   toiture insuffisante ?     plancher bas très bien isolé (ou sans objet) ?
+     oui /    \ non              non /     \ oui
+     184      118                84         50     kWh/m²/an
+```
+
+→ Sa première question porte sur **les murs** (la variable la plus discriminante). La deuxième **dépend** de la
+première réponse : c'est une **interaction**, que Ridge ne peut pas représenter.
+
+**2. Le boosting** : on part de la moyenne (**109,6**), puis chaque nouvel arbre apprend **l'erreur restante** des
+précédents, et on n'en ajoute que **5 %** (`learning_rate`). Notre logement d'exemple, arbre après arbre :
+
+| Arbres | 0 | 1 | 10 | 50 | 100 | 600 |
+|---|---|---|---|---|---|---|
+| Prédiction | 109,6 | 114,6 | 149,7 | 202,1 | 209,5 | **215,5** |
+
+**3. Les trois réglages qui comptent** (montrer le graphique `Training/resultats/hyperparametres.png`) :
+- `max_depth` (6) : complexité de chaque arbre. À 12, l'erreur sur l'entraînement tombe à **8,9**, mais
+  remonte à **30,8** sur des logements nouveaux : c'est le **surapprentissage**, visible en direct sur la courbe ;
+- `learning_rate` (0,05) × `n_estimators` (600) : pas plus petit = plus d'arbres nécessaires, mais un
+  surapprentissage plus lent ;
+- (honnête) notre optimum de validation est à **177 arbres** (28,3), pas 600 (28,6) : on aurait dû utiliser
+  l'arrêt précoce.
+
+### 2.4 Mesurer (30 s)
 
 - **MAE** (erreur absolue moyenne) : en kWh/m²/an, directement lisible. « En moyenne, on se trompe de 29 ».
   Préférée à la RMSE, qui donne beaucoup de poids aux quelques passoires thermiques extrêmes.
@@ -181,6 +212,10 @@ résultat JSON : {"avant": 215.5, "besoin": 139.7, "ecart_pct": -35.2, "pour_con
       ▼
 LLM rédige la réponse avec CES chiffres  (ou redemande un outil : 6 tours maximum)
 ```
+
+> Le vrai JSON envoyé à l'API et reçu d'elle, le rôle de `temperature`, `tool_choice` et `tool_call_id`, et pourquoi
+> l'`enum` n'est pas une garantie : [`notions_detaillees.md`](notions_detaillees.md), parties B1 à B4.
+> **À montrer** (une diapo) : la réponse 1 de l'API, avec `tool_calls` et `arguments` écrits sous forme de chaîne JSON.
 
 Points clés à faire passer :
 - **Le LLM n'exécute rien** : il produit un JSON qui *demande* l'appel ; c'est notre code qui décide de
@@ -293,8 +328,9 @@ Pourquoi la catégorie « hors champ » ne suffit pas seule : un agent qui n'app
    le signale sous 30 DPE comparables.
 4. **Évaluation du tool use limitée** : 30 questions écrites par nous, un seul logement, une seule
    exécution, une seule question par conversation ; la qualité du texte n'est pas notée automatiquement.
-5. **Ce qu'on ferait autrement** : des questions plus ambiguës et des conversations à plusieurs tours pour
-   départager les grands modèles ; contraindre aussi la ventilation ; ajouter le coût des travaux (gain par euro).
+5. **Ce qu'on ferait autrement** : régler les hyperparamètres sur un jeu de validation avec arrêt précoce
+   (notre optimum mesuré est à 177 arbres, pas 600) ; des questions plus ambiguës et des conversations à
+   plusieurs tours pour départager les grands modèles ; ajouter le coût des travaux (gain par euro).
 
 ---
 
@@ -321,6 +357,20 @@ Pourquoi la catégorie « hors champ » ne suffit pas seule : un agent qui n'app
   variables simples.
 - *Que fait-on des appartements sans plancher bas ?* Valeur « sans objet » (NaN) : XGBoost gère les valeurs
   manquantes ; Ridge les remplace par la médiane avec un indicateur.
+- *Comment avez-vous choisi 600 arbres, profondeur 6, taux 0,05 ?* A priori, ce sont des valeurs courantes. Nous
+  avons mesuré ensuite sur un jeu de validation : l'optimum est à 177 arbres (MAE 28,30 contre 28,63) et à une
+  profondeur de 4 à 6. L'écart est petit, du même ordre que la variation entre plis, mais nous aurions dû faire de
+  l'arrêt précoce.
+- *Qu'est-ce que le surapprentissage, chez vous ?* Profondeur 12 : 8,9 d'erreur sur l'apprentissage, 30,8 sur la
+  validation. Le modèle a appris le bruit des DPE d'entraînement.
+- *À quoi sert `learning_rate` ?* C'est la fraction de chaque nouvel arbre ajoutée à la prédiction. Plus petit = plus
+  d'arbres nécessaires, mais un surapprentissage plus lent (à 0,3 : minimum à 24 arbres, puis forte remontée).
+- *Quelle différence avec une forêt aléatoire ?* Forêt : des arbres profonds indépendants, dont on fait la
+  moyenne. Boosting : des arbres en série, chacun corrige l'erreur restante, et on les additionne.
+- *Que fait la contrainte de monotonie dans l'arbre ?* Elle refuse tout découpage sur une isolation où la branche
+  « mieux isolée » prédirait plus que l'autre. Chaque arbre est monotone, donc leur somme l'est aussi.
+- *Le α de Ridge change-t-il quelque chose ?* Presque rien jusqu'à 1 000 (32,8), parce qu'on a 28 000 logements
+  pour 30 colonnes. À 100 000, tout est écrasé (42,9).
 
 **Tool use**
 - *Qui exécute la fonction ?* Notre code Python. Le LLM ne renvoie qu'une demande d'appel (nom + arguments
